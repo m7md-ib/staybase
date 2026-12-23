@@ -5,7 +5,8 @@ Requirements: [docs/product/prd.md](docs/product/prd.md). Plan: [docs/plan.md](d
 
 University project. **Working now:** accounts with three roles, rooms, seasonal prices, the reception room
 board, guest records, booking online and at the desk, change, cancellation, refunds, emails, check-in, check-out,
-invoice and cleaning, room service with notifications, in Arabic and English. **Next:** reports. See the plan for the rest.
+invoice and cleaning, room service with notifications, and reports, in Arabic and English. **Next:** final checks
+and the user manual. See the plan for the rest.
 
 Online payment is a simulation: the `dev` profile has a test payment page with test cards, and no real card
 or money is used. Without `dev`, guests can search, but book through reception, until a provider is added

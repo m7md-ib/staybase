@@ -3,8 +3,8 @@
 > Single source of truth for progress across sessions. Read first, update at every change.
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
-- **Current stage:** 4 Build, M8 in progress
-- **Next step:** Build M8 on `feat/reports`: daily bookings, occupancy and revenue
+- **Current stage:** 4 Build, M8 ready for review
+- **Next step:** After M8 is approved, merge `feat/reports` and start M9: security review, load test, browsers, restore, manual, ZIP
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -13,7 +13,7 @@
 | G1 Discover (PRD, scope) | approved | 2026-12-22 | docs/product/prd.md |
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
-| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: in progress |
+| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: ready for review |
 | G5 Verify | pending | | |
 | G6 Production deploy approval | pending | | |
 
@@ -40,6 +40,8 @@
 - Extending a stay after check-in is not possible yet: reception makes a new booking for the extra nights. An
   overdue guest is shown on the reception page, and the extra nights are not charged automatically
 - Alerts are polled every 15 s. `IdleSessionFilter` keeps this from extending a session: only pages a person opens do
+- Reports: a later cancellation lowers the bookings of the day it was made, and past out-of-service days are not recorded.
+  An online payment counts on the day it was started, as shown on the booking
 - No screen for hotel details yet (name, currency, tax): a hotel without sample data needs one SQL row. Decide by M9
 - Permanent JDK 21 and MySQL 8.4.9 install still waits on the Windows prompt. M1 was verified with temporary portable copies
 

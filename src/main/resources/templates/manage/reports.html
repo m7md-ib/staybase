@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{report.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{report.title}">Reports</h1>
+  <form class="stay-form no-print" th:action="@{/manage/reports}" th:object="${form}" method="get" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <div th:replace="~{fields :: input('from', #{report.from}, 'date', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('to', #{report.to}, 'date', 'off', null)}"></div>
+    <button class="primary" th:text="#{report.show}">Show</button>
+  </form>
+  <th:block th:if="${report != null}">
+    <p><b><bdi th:text="${#temporals.format(form.from, 'd MMM yyyy', #locale)}">1 Jul</bdi> – <bdi th:text="${#temporals.format(form.to, 'd MMM yyyy', #locale)}">31 Jul</bdi></b></p>
+    <dl class="facts">
+      <div><dt th:text="#{report.bookings}">New bookings</dt><dd th:text="${report.bookings()}">12</dd></div>
+      <div><dt th:text="#{report.occupancy}">Occupancy</dt><dd><bdi dir="ltr" th:text="${report.occupancy() == null ? '-' : report.occupancy() + '%'}">60.0%</bdi></dd>
+        <dd class="small" th:text="#{report.nights(${report.bookedNights()}, ${report.roomNights()})}">18 of 30</dd></div>
+      <div th:with="money=${report.money()}"><dt th:text="#{report.net}">Revenue</dt><dd><bdi dir="ltr" th:text="${hotel.money(money.net())}">0.00</bdi></dd>
+        <dd class="small" th:if="${money.refunded.signum() > 0}"><span th:text="#{report.refunds} + ':'">Refunds:</span> <bdi dir="ltr" th:text="${hotel.money(money.refunded)}">0.00</bdi></dd></div>
+    </dl>
+    <th:block th:unless="${report.byMethod.isEmpty()}">
+      <h2 th:text="#{report.methods}">By payment method</h2>
+      <table>
+        <thead><tr><th scope="col" th:text="#{payment.method}">Method</th><th scope="col" th:text="#{report.received}">Received</th>
+          <th scope="col" th:text="#{report.refunds}">Refunds</th><th scope="col" th:text="#{report.net}">Net</th></tr></thead>
+        <tbody><tr th:each="row : ${report.byMethod}">
+          <td><span class="cell-label" th:text="#{payment.method} + ': '">Label: </span><span th:text="#{'payment.method.' + ${row.key}}">cash</span></td>
+          <td><span class="cell-label" th:text="#{report.received} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(row.value.received)}">0.00</bdi></td>
+          <td><span class="cell-label" th:text="#{report.refunds} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(row.value.refunded)}">0.00</bdi></td>
+          <td><span class="cell-label" th:text="#{report.net} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(row.value.net())}">0.00</bdi></td>
+        </tr></tbody>
+      </table>
+    </th:block>
+    <h2 th:text="#{report.daily}">Day by day</h2>
+    <table>
+      <thead><tr><th scope="col" th:text="#{payment.date}">Date</th><th scope="col" th:text="#{report.bookings}">New bookings</th>
+        <th scope="col" th:text="#{report.occupancy}">Occupancy</th><th scope="col" th:text="#{report.net}">Revenue</th></tr></thead>
+      <tbody><tr th:each="day : ${report.days}">
+        <td><b><bdi th:text="${#temporals.format(day.date, 'EEE d MMM', #locale)}">Mon 1 Jul</bdi></b></td>
+        <td><span class="cell-label" th:text="#{report.bookings} + ': '">Label: </span><span th:text="${day.bookings}">2</span></td>
+        <td><span class="cell-label" th:text="#{report.occupancy} + ': '">Label: </span><span class="occupancy" th:if="${day.rooms > 0}"><meter aria-hidden="true" min="0" th:max="${day.rooms}" th:value="${day.booked}"></meter>
+          <bdi dir="ltr" th:text="${day.occupancy() + '%'}">60.0%</bdi> <span class="small" th:text="#{report.rooms(${day.booked}, ${day.rooms})}">6 of 10 rooms</span></span><span th:unless="${day.rooms > 0}">-</span></td>
+        <td><span class="cell-label" th:text="#{report.net} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(day.money.net())}">0.00</bdi></td>
+      </tr></tbody>
+    </table>
+    <ul class="small">
+      <li th:text="#{report.note.bookings}">Bookings</li>
+      <li th:text="#{report.note.occupancy}">Occupancy</li>
+      <li th:text="#{report.note.money}">Revenue</li>
+    </ul>
+    <p class="no-print"><button class="secondary" type="button" data-print th:text="#{invoice.print}">Print</button></p>
+  </th:block>
+</section>
+</body>
+</html>

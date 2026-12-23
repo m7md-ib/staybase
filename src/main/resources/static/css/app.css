@@ -152,6 +152,11 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.facts dd.small {
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .note {
   margin-block-end: 0;
   color: var(--color-warning);
@@ -640,6 +645,43 @@ div.offer {
 .offer .quantity {
   flex: none;
   width: 88px;
+}
+
+/* One measure, so one color; the number beside it says the same. */
+.occupancy {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+}
+
+meter {
+  width: 96px;
+  height: 10px;
+  appearance: none;
+  border: 1px solid var(--color-border-input);
+  border-radius: 4px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+meter::-webkit-meter-inner-element {
+  display: block;
+  height: 100%;
+}
+
+meter::-webkit-meter-bar {
+  height: 100%;
+  border: 0;
+  background: var(--color-bg);
+}
+
+meter::-webkit-meter-optimum-value {
+  background: var(--color-primary);
+}
+
+meter::-moz-meter-bar {
+  background: var(--color-primary);
 }
 
 .requests {

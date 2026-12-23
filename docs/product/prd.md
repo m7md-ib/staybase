@@ -96,6 +96,9 @@ a receptionist's account off **[A]**.
 - D17 **[A]** Room service prices are before tax, like room prices, and an order keeps the price of the moment it was
   sent. Reception can order for a guest who calls, and can cancel an order that is not completed; cancelled orders
   are not charged. Check-out waits until every order is completed or cancelled.
+- D18 **[A]** Reports count by hotel day. New bookings: made that day, without cancelled and unpaid ones. Occupancy: rooms
+  booked for the night out of all rooms the hotel had, also those out of service. Revenue: money received less money
+  given back, tax included. A report covers at most 92 days.
 
 Reservation states: Pending Payment, Confirmed, Checked In, Checked Out, Cancelled, Expired,
 No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service.

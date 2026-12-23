@@ -29,6 +29,7 @@
           <a th:href="@{/manage/prices}" th:aria-current="${#strings.startsWith(path, '/manage/prices')} ? 'page'" th:text="#{season.title}">Prices</a>
           <a th:href="@{/manage/bookings}" th:aria-current="${#strings.startsWith(path, '/manage/bookings')} ? 'page'" th:text="#{bookings.all}">Bookings</a>
           <a th:href="@{/manage/services}" th:aria-current="${#strings.startsWith(path, '/manage/services')} ? 'page'" th:text="#{service.title}">Services</a>
+          <a th:href="@{/manage/reports}" th:aria-current="${#strings.startsWith(path, '/manage/reports')} ? 'page'" th:text="#{report.title}">Reports</a>
         </th:block>
         <a th:href="@{${signedIn.role.homePath()}}" th:aria-current="${signedIn.role.homePath() == '/desk' ? (path == '/desk') : (#strings.startsWith(path, signedIn.role.homePath()))} ? 'page'" th:text="#{'nav.home.' + ${signedIn.role}}">My area</a>
         <th:block th:if="${signedIn.role.name() == 'RECEPTIONIST'}">
