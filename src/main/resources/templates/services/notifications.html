@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{notification.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{notification.title}">Notifications</h1>
+  <p th:replace="~{services/parts :: changed(0)}"></p>
+  <p th:if="${notifications.isEmpty()}" th:text="#{notification.none}">Nothing yet</p>
+  <ul class="requests">
+    <li th:each="note : ${notifications}" th:class="${note.unread} ? 'unread'">
+      <p><b th:if="${note.unread}" th:text="#{notification.new}">New</b>
+        <span th:class="'status ' + ${note.status}" th:text="#{'notification.' + ${note.status}}">On its way</span></p>
+      <p><bdi th:text="${note.items}">Tea</bdi></p>
+      <p class="small"><bdi th:text="${#temporals.format(note.createdAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul</bdi> ·
+        <a th:href="@{/bookings/{n}(n=${note.bookingNumber})}"><span th:text="#{booking.number}">Booking</span> <bdi dir="ltr" th:text="${note.bookingNumber}">ABC</bdi></a></p>
+    </li>
+  </ul>
+</section>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- What was ordered, when, and how far it is. -->
+<div th:fragment="request(request)">
+  <p><span th:class="'status ' + ${request.status}" th:text="#{'request.status.' + ${request.status}}">Received</span> ·
+    <bdi class="small" th:text="${#temporals.format(request.createdAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul 10:00</bdi></p>
+  <ul><li th:each="line : ${request.lines}"><bdi th:text="${line.names.in(#locale)}">Tea</bdi> × <span th:text="${line.quantity}">2</span></li></ul>
+  <p th:if="${request.note}"><span th:text="#{request.note} + ':'">Note:</span> <bdi th:text="${request.note}">No sugar</bdi></p>
+</div>
+
+<!-- app.js shows this when the number of alerts is no longer the one the page was made with. -->
+<p th:fragment="changed(count)" class="message" role="status" th:data-changed="${count}"><a hidden href="" th:text="#{alerts.changed}">Show new ones</a></p>
+</html>

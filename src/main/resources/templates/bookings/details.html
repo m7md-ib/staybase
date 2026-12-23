@@ -30,12 +30,17 @@
     <div th:if="${r.checkedOutAt}"><dt th:text="#{checkout.at}">Left</dt><dd><bdi th:text="${#temporals.format(r.checkedOutAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul</bdi></dd></div>
   </dl>
   <p class="actions" th:with="s=${booking.reservation.status.name()},n=${booking.reservation.bookingNumber}"
-     th:if="${canCheckIn or booking.reservation.status.name() == 'CHECKED_OUT' or (base == '/desk/bookings' and booking.reservation.status.name() == 'CHECKED_IN')}">
+     th:if="${canCheckIn or booking.reservation.status.name() == 'CHECKED_OUT' or (base != '/manage/bookings' and booking.reservation.status.name() == 'CHECKED_IN')}">
+    <a class="button" th:if="${s == 'CHECKED_IN'}" th:href="@{${base + '/' + n + '/services'}}" th:text="#{request.title}">Room service</a>
     <a class="button" th:if="${canCheckIn}" th:href="@{/desk/bookings/{n}/check-in(n=${n})}" th:text="#{checkin.title}">Check in</a>
-    <a class="button" th:if="${s == 'CHECKED_IN'}" th:href="@{/desk/bookings/{n}/check-out(n=${n})}" th:text="#{checkout.title}">Check out</a>
+    <a class="button" th:if="${s == 'CHECKED_IN' and base == '/desk/bookings'}" th:href="@{/desk/bookings/{n}/check-out(n=${n})}" th:text="#{checkout.title}">Check out</a>
     <a class="button" th:if="${s == 'CHECKED_OUT'}" th:href="@{${base + '/' + n + '/invoice'}}" th:text="#{invoice.show}">Invoice</a>
   </p>
   <table th:replace="~{bookings/parts :: price(${booking.price}, false)}"></table>
+  <th:block th:unless="${booking.services.charges.isEmpty()}">
+    <h2 th:text="#{request.title}">Room service</h2>
+    <table th:replace="~{bookings/parts :: services(${booking.services})}"></table>
+  </th:block>
 
   <h2 th:text="#{payment.title}">Payment</h2>
   <dl class="facts">

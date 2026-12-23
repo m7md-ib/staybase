@@ -5,7 +5,7 @@ Requirements: [docs/product/prd.md](docs/product/prd.md). Plan: [docs/plan.md](d
 
 University project. **Working now:** accounts with three roles, rooms, seasonal prices, the reception room
 board, guest records, booking online and at the desk, change, cancellation, refunds, emails, check-in, check-out,
-invoice and cleaning, in Arabic and English. **Next:** room service. See the plan for the rest.
+invoice and cleaning, room service with notifications, in Arabic and English. **Next:** reports. See the plan for the rest.
 
 Online payment is a simulation: the `dev` profile has a test payment page with test cards, and no real card
 or money is used. Without `dev`, guests can search, but book through reception, until a provider is added
@@ -29,7 +29,7 @@ behind `PaymentGateway`.
    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
    ```
 4. Open http://localhost:8080. Tables are created on first start. The `dev` profile adds a sample hotel
-   with ten rooms and a summer season.
+   with ten rooms, a summer season and a room service list.
 5. First manager: open the newest file in `dev-mail`, follow its link and choose a password. The `dev`
    profile writes every email there instead of sending it. Expired link: use "Forgot your password?"
    with `manager@example.com`.

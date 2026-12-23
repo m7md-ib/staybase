@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{request.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{request.title}">Room service</h1>
+  <p class="message good" role="status" th:if="${param.sent}" th:text="#{request.sent}">Sent</p>
+  <p><span th:text="#{check.room}">Room</span> <b><bdi dir="ltr" th:text="${reservation.room.roomNumber}">101</bdi></b> ·
+    <bdi th:text="${reservation.guest.fullName}">Name</bdi></p>
+  <p th:if="${offered.isEmpty()}" th:text="#{request.nothing}">Nothing offered</p>
+  <form th:unless="${offered.isEmpty()}" th:action="@{${base + '/' + reservation.bookingNumber + '/services'}}" th:object="${form}" method="post" novalidate>
+    <p class="message bad error-summary" tabindex="-1" th:if="${#fields.hasErrors('*')}" th:text="${#fields.errors('*')[0]}">Error</p>
+    <input type="hidden" name="key" th:value="*{key}">
+    <p class="hint" th:text="#{request.hint}">Added to the bill</p>
+    <fieldset class="offers" th:each="group : ${offered}">
+      <legend th:text="#{'service.category.' + ${group.key}}">Food</legend>
+      <div class="offer" th:each="item : ${group.value}" th:with="field=${'item-' + item.id}">
+        <label th:for="${field}"><bdi th:text="${item.names.in(#locale)}">Tea</bdi><br>
+          <small th:if="${item.price.signum() > 0}"><bdi dir="ltr" th:text="${hotel.money(item.price)}">1.50 USD</bdi></small>
+          <small th:unless="${item.price.signum() > 0}" th:text="#{service.free}">Free</small></label>
+        <input class="quantity" type="number" inputmode="numeric" min="0" dir="ltr" th:max="${most}" th:id="${field}"
+               th:name="|quantities[${item.id}]|" th:value="${form.quantities.get(item.id)}" placeholder="0">
+      </div>
+    </fieldset>
+    <div class="field narrow">
+      <label for="note" th:text="#{request.note}">Note</label>
+      <textarea id="note" name="note" rows="3" maxlength="500" th:text="*{note}"></textarea>
+    </div>
+    <div class="narrow"><button class="primary" th:text="#{request.send}">Send the order</button></div>
+  </form>
+  <th:block th:unless="${requests.isEmpty()}">
+    <h2 th:text="#{request.mine}">Orders of this stay</h2>
+    <ul class="requests"><li th:each="request : ${requests}"><div th:replace="~{services/parts :: request(${request})}"></div></li></ul>
+  </th:block>
+  <p><a th:href="@{${base + '/' + reservation.bookingNumber}}" th:text="#{invoice.back}">Back to the booking</a></p>
+</section>
+</body>
+</html>

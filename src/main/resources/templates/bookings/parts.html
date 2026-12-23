@@ -21,6 +21,19 @@
   </tfoot>
 </table>
 
+<!-- Paid orders of the stay, then their tax and total. -->
+<table th:fragment="services(bill)" class="compact">
+  <thead><tr><th scope="col" th:text="#{service.item}">Item</th><th scope="col" class="amount" th:text="#{check.price}">Price</th></tr></thead>
+  <tbody><tr th:each="charge : ${bill.charges}">
+    <td><bdi th:text="${charge.names.in(#locale)}">Tea</bdi><br><bdi class="small" dir="ltr" th:text="${charge.quantity + ' × ' + hotel.money(charge.unitPrice)}">2 × 1.50</bdi></td>
+    <td class="amount"><bdi dir="ltr" th:text="${hotel.money(charge.total())}">3.00</bdi></td>
+  </tr></tbody>
+  <tfoot>
+    <tr><th scope="row" th:text="#{check.tax}">Tax</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(bill.tax)}">0.30</bdi></td></tr>
+    <tr class="total"><th scope="row" th:text="#{check.total}">Total</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(bill.total)}">3.30</bdi></td></tr>
+  </tfoot>
+</table>
+
 <!-- Reception's phone, for whoever cannot or does not want to book online. -->
 <p th:fragment="contact(text)" class="contact"><span th:text="${text}">Contact reception</span>
   <a class="button" th:href="'tel:' + ${hotel.phone}"><span th:text="#{search.call}">Call</span>&nbsp;<bdi dir="ltr" th:text="${hotel.phone}">+1555</bdi></a></p>

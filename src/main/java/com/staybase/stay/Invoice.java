@@ -2,6 +2,7 @@ package com.staybase.stay;
 
 import com.staybase.reservation.BookingDetails;
 import com.staybase.reservation.Reservation;
+import com.staybase.reservation.ServiceBill;
 import com.staybase.room.StayPrice.Night;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -22,7 +23,7 @@ public record Invoice(
         SERVICE
     }
 
-    /** @param description free of any language: room number and nights */
+    /** @param description the same for readers of both languages: room number and nights, or both names of a service */
     public record Line(Kind kind, String description, int quantity, BigDecimal unitPrice) {
 
         public BigDecimal total() {
@@ -32,13 +33,22 @@ public record Invoice(
 
     static Invoice draft(BookingDetails booking) {
         Reservation reservation = booking.reservation();
+        ServiceBill services = booking.services();
+        var lines =
+                roomLines(reservation.getRoom().getRoomNumber(), booking.price().nights());
+        services.charges()
+                .forEach(charge -> lines.add(new Line(
+                        Kind.SERVICE,
+                        charge.names().en() + " / " + charge.names().ar(),
+                        charge.quantity(),
+                        charge.unitPrice())));
         return new Invoice(
                 "INV-" + reservation.getBookingNumber(),
                 null,
-                roomLines(reservation.getRoom().getRoomNumber(), booking.price().nights()),
-                booking.price().subtotal(),
-                booking.price().tax(),
-                booking.price().total());
+                lines,
+                booking.price().subtotal().add(services.subtotal()),
+                booking.price().tax().add(services.tax()),
+                booking.price().total().add(services.total()));
     }
 
     /** One line for each run of nights with the same price. */

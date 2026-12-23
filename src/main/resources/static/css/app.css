@@ -187,7 +187,8 @@ label {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   min-height: var(--control-height);
   padding-inline: var(--space-3);
@@ -200,6 +201,10 @@ select {
 
 [dir="rtl"] input[dir="ltr"] {
   text-align: right;
+}
+
+textarea {
+  padding-block: var(--space-2);
 }
 
 input[aria-invalid],
@@ -351,6 +356,7 @@ td {
 .status.CONFIRMED,
 .status.SUCCEEDED,
 .status.CHECKED_IN,
+.status.COMPLETED,
 .status.AVAILABLE,
 .tag.AVAILABLE .state {
   color: var(--color-success);
@@ -358,6 +364,8 @@ td {
 
 .status.PENDING_PAYMENT,
 .status.PENDING,
+.status.RECEIVED,
+.status.IN_PROGRESS,
 .status.NEEDS_CLEANING,
 .tag.NEEDS_CLEANING .state {
   color: var(--color-warning);
@@ -374,6 +382,7 @@ td {
 
 .counts,
 .lines,
+.requests,
 .rack {
   margin: 0;
   padding: 0;
@@ -450,7 +459,7 @@ label.offer:has(:checked) {
   background: var(--color-bg);
 }
 
-.offer input {
+.offer input:not(.quantity) {
   flex: none;
   width: 20px;
   min-height: 20px;
@@ -608,7 +617,65 @@ form + table {
   border-block-end: 1px solid var(--color-border);
 }
 
+.badge {
+  min-width: 24px;
+  margin-inline-start: var(--space-1);
+  padding-inline: var(--space-2);
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+  font-size: 14px;
+  text-align: center;
+}
+
+[hidden],
+.message:has(> [hidden]) {
+  display: none !important;
+}
+
+div.offer {
+  justify-content: space-between;
+}
+
+.offer .quantity {
+  flex: none;
+  width: 88px;
+}
+
+.requests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.requests > li {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  overflow-wrap: anywhere;
+}
+
+.requests a {
+  gap: var(--space-1);
+}
+
+.requests > .unread {
+  border-color: var(--color-primary);
+}
+
+.requests h2,
+.requests p,
+.requests ul {
+  margin-block: 0 var(--space-2);
+}
+
+.requests ul {
+  padding-inline-start: var(--space-5);
+}
+
 .actions a,
+.requests a,
 section > p > a:only-child,
 .lines a,
 summary {

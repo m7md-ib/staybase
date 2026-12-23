@@ -6,7 +6,8 @@ import java.time.LocalDate;
 import java.time.ZonedDateTime;
 
 /** @param changeDeadline last moment to change or cancel, in hotel time */
-public record BookingDetails(Reservation reservation, StayPrice price, ZonedDateTime changeDeadline) {
+public record BookingDetails(
+        Reservation reservation, StayPrice price, ServiceBill services, ZonedDateTime changeDeadline) {
 
     public boolean beforeDeadline() {
         return ZonedDateTime.now(changeDeadline.getZone()).isBefore(changeDeadline);
@@ -32,7 +33,7 @@ public record BookingDetails(Reservation reservation, StayPrice price, ZonedDate
         boolean free = reservation.getStatus() == ReservationStatus.EXPIRED
                 || reservation.getStatus() == ReservationStatus.CANCELLED
                         && reservation.getCancelledAt().isBefore(changeDeadline.toInstant());
-        return free ? BigDecimal.ZERO : price.total();
+        return free ? BigDecimal.ZERO : price.total().add(services.total());
     }
 
     /** From the check-in day until the last booked night is over. Before 14:00 only if a room is ready. */

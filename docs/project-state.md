@@ -3,8 +3,8 @@
 > Single source of truth for progress across sessions. Read first, update at every change.
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
-- **Current stage:** 4 Build, M7 in progress
-- **Next step:** Build M7 on `feat/room-service`: service list, requests, notifications
+- **Current stage:** 4 Build, M7 ready for review
+- **Next step:** After M7 is approved, merge `feat/room-service` and build M8: reports
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -13,7 +13,7 @@
 | G1 Discover (PRD, scope) | approved | 2026-12-22 | docs/product/prd.md |
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
-| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: in progress |
+| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: ready for review |
 | G5 Verify | pending | | |
 | G6 Production deploy approval | pending | | |
 
@@ -34,11 +34,12 @@
 - A change that raises the price applies at once; the guest pays the difference online or at the desk before
   check-out. So a guest can add nights without paying for them first
 - A real payment provider needs its host in the `form-action` content policy
+- Front-end review by another tool applied 2026-12-23 (search on the home page, room cards, hover, current page, language
+  switch). Left out: a description per room type, which needs a new column and form fields
 - The external front-end review prompt is in `frontend-review/` (local only, not committed)
 - Extending a stay after check-in is not possible yet: reception makes a new booking for the extra nights. An
   overdue guest is shown on the reception page, and the extra nights are not charged automatically
-- For M7: service charges must join `BookingDetails.amountDue` and `Invoice.draft` together, and orders must lock the
-  booking so that none arrives during check-out
+- Alerts are polled every 15 s. `IdleSessionFilter` keeps this from extending a session: only pages a person opens do
 - No screen for hotel details yet (name, currency, tax): a hotel without sample data needs one SQL row. Decide by M9
 - Permanent JDK 21 and MySQL 8.4.9 install still waits on the Windows prompt. M1 was verified with temporary portable copies
 

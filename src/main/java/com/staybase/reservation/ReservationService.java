@@ -55,6 +55,7 @@ public class ReservationService {
     private final SecureRandom random = new SecureRandom();
     private final ReservationRepository reservations;
     private final NightRepository nights;
+    private final ServiceChargeRepository charges;
     private final BookingEmailQueue emails;
     private final RoomRepository rooms;
     private final PriceService prices;
@@ -65,6 +66,7 @@ public class ReservationService {
     ReservationService(
             ReservationRepository reservations,
             NightRepository nights,
+            ServiceChargeRepository charges,
             BookingEmailQueue emails,
             RoomRepository rooms,
             PriceService prices,
@@ -73,6 +75,7 @@ public class ReservationService {
             ApplicationEventPublisher events) {
         this.reservations = reservations;
         this.nights = nights;
+        this.charges = charges;
         this.emails = emails;
         this.rooms = rooms;
         this.prices = prices;
@@ -344,7 +347,9 @@ public class ReservationService {
     public BookingDetails details(Reservation reservation) {
         Hotel hotel = hotels.get();
         StayPrice price = StayPrice.of(nights.of(reservation.getId()), reservation.getTaxRate(), hotel.moneyDigits());
-        return new BookingDetails(reservation, price, hotel.changeDeadline(reservation.getCheckInDate()));
+        ServiceBill services =
+                ServiceBill.of(charges.of(reservation.getId()), reservation.getTaxRate(), hotel.moneyDigits());
+        return new BookingDetails(reservation, price, services, hotel.changeDeadline(reservation.getCheckInDate()));
     }
 
     private String newNumber() {

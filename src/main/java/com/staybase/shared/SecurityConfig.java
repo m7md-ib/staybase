@@ -48,7 +48,7 @@ public class SecurityConfig {
                                         // Exists in the dev profile only.
                                         "/fake-gateway")
                                 .permitAll()
-                                .requestMatchers("/bookings/**")
+                                .requestMatchers("/bookings/**", "/notifications")
                                 .hasRole("GUEST")
                                 .requestMatchers("/desk/**")
                                 .hasRole("RECEPTIONIST")
@@ -84,6 +84,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/payment"))
                 .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_POLICY))
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER)))
+                .addFilterBefore(new IdleSessionFilter(), CsrfFilter.class)
                 .addFilterBefore(new AccountFormLimitFilter(properties.attemptsPerMinute()), CsrfFilter.class)
                 .build();
     }

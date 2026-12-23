@@ -11,6 +11,7 @@ import com.staybase.reservation.ReservationController;
 import com.staybase.reservation.ReservationService;
 import com.staybase.reservation.ReservationStatus;
 import com.staybase.room.Room;
+import com.staybase.roomservice.RequestService;
 import com.staybase.shared.Choice;
 import com.staybase.shared.RuleException;
 import jakarta.validation.Valid;
@@ -38,6 +39,7 @@ public class StayController {
     private final ReservationService reservations;
     private final PaymentService payments;
     private final GuestService guests;
+    private final RequestService requests;
     private final HotelRepository hotels;
     private final MessageSource messages;
 
@@ -46,12 +48,14 @@ public class StayController {
             ReservationService reservations,
             PaymentService payments,
             GuestService guests,
+            RequestService requests,
             HotelRepository hotels,
             MessageSource messages) {
         this.stays = stays;
         this.reservations = reservations;
         this.payments = payments;
         this.guests = guests;
+        this.requests = requests;
         this.hotels = hotels;
         this.messages = messages;
     }
@@ -104,6 +108,7 @@ public class StayController {
         addBill(booking, stays.draft(booking), user, model);
         model.addAttribute(
                 "early", hotels.get().today().isBefore(booking.reservation().getCheckOutDate()));
+        model.addAttribute("openRequests", requests.countOpen(booking.reservation()));
         return "stay/check-out";
     }
 

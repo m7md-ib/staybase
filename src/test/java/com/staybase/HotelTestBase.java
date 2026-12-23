@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 import com.staybase.account.AppUser;
 import com.staybase.account.Role;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
@@ -76,6 +78,10 @@ public abstract class HotelTestBase {
         String database = jdbc.sql("SELECT DATABASE()").query(String.class).single();
         assertThat(database).as("these tests delete all bookings").endsWith("_test");
         for (String table : new String[] {
+            "notification",
+            "service_request_item",
+            "service_request",
+            "service_item",
             "invoice_line",
             "invoice",
             "booking_email",
@@ -106,6 +112,29 @@ public abstract class HotelTestBase {
 
     protected ResultActions tryToBook(long guest, long room, LocalDate checkIn, int nights) throws Exception {
         return as(reception, stay(post("/desk/guests/" + guest + "/book"), room, checkIn, nights));
+    }
+
+    protected ResultActions checkIn(String number, long room) throws Exception {
+        return as(
+                reception,
+                post("/desk/bookings/" + number + "/check-in")
+                        .param("roomId", String.valueOf(room))
+                        .param("idType", "PASSPORT")
+                        .param("idNumber", "ab 123456"));
+    }
+
+    protected ResultActions checkOut(String number) throws Exception {
+        return as(reception, post("/desk/bookings/" + number + "/check-out"));
+    }
+
+    protected void pay(String number, String amount) throws Exception {
+        as(
+                        reception,
+                        post("/desk/bookings/" + number + "/pay")
+                                .param("amount", amount)
+                                .param("method", "CASH")
+                                .param("key", UUID.randomUUID().toString()))
+                .andExpect(redirectedUrl("/desk/bookings/" + number + "?recorded"));
     }
 
     protected static MockHttpServletRequestBuilder stay(

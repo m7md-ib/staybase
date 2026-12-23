@@ -93,3 +93,6 @@ check-out, refunds not above the original charge, and service requests only whil
 ## Lifecycle
 Bookings, payments and invoices are never deleted; status changes instead. Changing dates replaces
 the night rows in one transaction. How long ID numbers are kept must follow local law: undecided.
+
+`V2__room_service.sql` adds the `CANCELLED` status to orders and notifications, and a unique `request_key` on orders so
+that sending the same form twice records it once.

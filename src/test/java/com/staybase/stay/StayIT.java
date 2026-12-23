@@ -16,12 +16,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.Callable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.web.servlet.ResultActions;
 
 /** F16 to F18: arrival, departure, invoice and cleaning. */
 class StayIT extends HotelTestBase {
@@ -288,29 +286,6 @@ class StayIT extends HotelTestBase {
                 () -> rooms.setOutOfService(room101, true)));
         boolean arrived = statusOf(number).equals("CHECKED_IN");
         assertThat(roomStatus(room101)).isEqualTo(arrived ? "OCCUPIED" : "OUT_OF_SERVICE");
-    }
-
-    private ResultActions checkIn(String number, long room) throws Exception {
-        return as(
-                reception,
-                post("/desk/bookings/" + number + "/check-in")
-                        .param("roomId", String.valueOf(room))
-                        .param("idType", "PASSPORT")
-                        .param("idNumber", "ab 123456"));
-    }
-
-    private ResultActions checkOut(String number) throws Exception {
-        return as(reception, post("/desk/bookings/" + number + "/check-out"));
-    }
-
-    private void pay(String number, String amount) throws Exception {
-        as(
-                        reception,
-                        post("/desk/bookings/" + number + "/pay")
-                                .param("amount", amount)
-                                .param("method", "CASH")
-                                .param("key", UUID.randomUUID().toString()))
-                .andExpect(redirectedUrl("/desk/bookings/" + number + "?recorded"));
     }
 
     /** As if the booking had started some days ago. Dates in the past cannot be booked. */

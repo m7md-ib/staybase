@@ -28,12 +28,15 @@
           <a th:href="@{/manage/rooms}" th:aria-current="${#strings.startsWith(path, '/manage/room')} ? 'page'" th:text="#{rooms.title}">Rooms</a>
           <a th:href="@{/manage/prices}" th:aria-current="${#strings.startsWith(path, '/manage/prices')} ? 'page'" th:text="#{season.title}">Prices</a>
           <a th:href="@{/manage/bookings}" th:aria-current="${#strings.startsWith(path, '/manage/bookings')} ? 'page'" th:text="#{bookings.all}">Bookings</a>
+          <a th:href="@{/manage/services}" th:aria-current="${#strings.startsWith(path, '/manage/services')} ? 'page'" th:text="#{service.title}">Services</a>
         </th:block>
         <a th:href="@{${signedIn.role.homePath()}}" th:aria-current="${signedIn.role.homePath() == '/desk' ? (path == '/desk') : (#strings.startsWith(path, signedIn.role.homePath()))} ? 'page'" th:text="#{'nav.home.' + ${signedIn.role}}">My area</a>
         <th:block th:if="${signedIn.role.name() == 'RECEPTIONIST'}">
           <a th:href="@{/desk/bookings}" th:aria-current="${#strings.startsWith(path, '/desk/bookings')} ? 'page'" th:text="#{bookings.all}">Bookings</a>
           <a th:href="@{/desk/guests}" th:aria-current="${#strings.startsWith(path, '/desk/guests')} ? 'page'" th:text="#{guests.title}">Guests</a>
+          <a th:href="@{/desk/requests}" th:aria-current="${#strings.startsWith(path, '/desk/requests')} ? 'page'"><span th:text="#{request.list}">Requests</span> <b class="badge" th:data-alerts="@{/alerts}" hidden></b></a>
         </th:block>
+        <a th:if="${signedIn.role.name() == 'GUEST'}" th:href="@{/notifications}" th:aria-current="${#strings.startsWith(path, '/notifications')} ? 'page'"><span th:text="#{notification.title}">Notifications</span> <b class="badge" th:data-alerts="@{/alerts}" hidden></b></a>
         <form th:action="@{/logout}" method="post">
           <button class="link" th:text="#{nav.logout}">Log out</button>
         </form>

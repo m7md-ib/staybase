@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{request.list}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{request.list}">Requests</h1>
+  <p th:replace="~{services/parts :: changed(${alerts})}"></p>
+  <p th:if="${open.isEmpty()}" th:text="#{request.none}">No open requests</p>
+  <ul class="requests">
+    <li th:each="request : ${open}">
+      <h2><span th:text="#{check.room}">Room</span> <bdi dir="ltr" th:text="${request.roomNumber}">101</bdi></h2>
+      <a th:href="@{/desk/bookings/{n}(n=${request.bookingNumber})}"><bdi th:text="${request.guestName}">Name</bdi></a>
+      <div th:replace="~{services/parts :: request(${request})}"></div>
+      <form class="actions" th:action="@{/desk/requests/{id}/status(id=${request.id})}" method="post">
+        <button class="secondary" name="status" value="IN_PROGRESS" th:if="${request.status.name() == 'RECEIVED'}"><span th:text="#{request.start}">Start</span> <span class="visually-hidden" th:text="${request.roomNumber}">101</span></button>
+        <button class="secondary" name="status" value="COMPLETED"><span th:text="#{request.finish}">Done</span> <span class="visually-hidden" th:text="${request.roomNumber}">101</span></button>
+        <button class="link" name="status" value="CANCELLED"><span th:text="#{request.cancel}">Cancel order</span> <span class="visually-hidden" th:text="${request.roomNumber}">101</span></button>
+      </form>
+    </li>
+  </ul>
+  <details th:unless="${closed.isEmpty()}">
+    <summary th:text="#{request.closed.list}">Finished</summary>
+    <ul class="requests">
+      <li th:each="request : ${closed}">
+        <a th:href="@{/desk/bookings/{n}(n=${request.bookingNumber})}"><span th:text="#{check.room}">Room</span> <bdi dir="ltr" th:text="${request.roomNumber}">101</bdi> · <bdi th:text="${request.guestName}">Name</bdi></a>
+        <div th:replace="~{services/parts :: request(${request})}"></div>
+      </li>
+    </ul>
+  </details>
+</section>
+</body>
+</html>

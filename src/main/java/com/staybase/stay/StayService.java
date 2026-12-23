@@ -10,6 +10,7 @@ import com.staybase.reservation.ReservationStatus;
 import com.staybase.room.Room;
 import com.staybase.room.RoomRepository;
 import com.staybase.room.RoomStatus;
+import com.staybase.roomservice.RequestService;
 import com.staybase.shared.NotFoundException;
 import com.staybase.shared.RuleException;
 import java.util.Comparator;
@@ -30,6 +31,7 @@ public class StayService {
     private final ReservationService reservations;
     private final PaymentService payments;
     private final GuestService guests;
+    private final RequestService requests;
     private final RoomRepository rooms;
     private final InvoiceRepository invoices;
 
@@ -37,11 +39,13 @@ public class StayService {
             ReservationService reservations,
             PaymentService payments,
             GuestService guests,
+            RequestService requests,
             RoomRepository rooms,
             InvoiceRepository invoices) {
         this.reservations = reservations;
         this.payments = payments;
         this.guests = guests;
+        this.requests = requests;
         this.rooms = rooms;
         this.invoices = invoices;
     }
@@ -86,7 +90,7 @@ public class StayService {
         return true;
     }
 
-    /** @return false when the guest is not in the hotel or still has to pay (D7) */
+    /** @return false when the guest is not in the hotel or still has to pay (D7), or an order is open (D17) */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public boolean checkOut(String number, SignedInUser receptionist) {
         Reservation reservation = reservations.lock(number, receptionist);
@@ -94,7 +98,8 @@ public class StayService {
             return true;
         }
         if (reservation.getStatus() != ReservationStatus.CHECKED_IN
-                || payments.ledger(number, receptionist).balance().signum() > 0) {
+                || payments.ledger(number, receptionist).balance().signum() > 0
+                || requests.countOpen(reservation) > 0) {
             return false;
         }
         reservations.checkOut(reservation);

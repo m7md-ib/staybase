@@ -93,6 +93,9 @@ a receptionist's account off **[A]**.
   price stays.
 - D15 **[A]** A guest who leaves early pays all booked nights; the unused nights become free for others.
 - D16 **[A]** From the day after the check-in date, reception can record a no-show, which frees the room.
+- D17 **[A]** Room service prices are before tax, like room prices, and an order keeps the price of the moment it was
+  sent. Reception can order for a guest who calls, and can cancel an order that is not completed; cancelled orders
+  are not charged. Check-out waits until every order is completed or cancelled.
 
 Reservation states: Pending Payment, Confirmed, Checked In, Checked Out, Cancelled, Expired,
 No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service.
