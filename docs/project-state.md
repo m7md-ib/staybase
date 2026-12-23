@@ -4,7 +4,7 @@
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
 - **Current stage:** 4 Build, M4 in progress
-- **Next step:** Agree the reduced scope and GitHub account, then finish M4. Guest records and ID encryption are written; their pages, booking code and tests are not
+- **Next step:** Agree the reduced scope, then finish M4. ID encryption is written; guest pages, booking code and tests are not
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -36,4 +36,4 @@
 
 ## Environments
 - Local: see README.md. Preview and production: not set up
-- CI workflow written but never run: no Git repository or GitHub remote yet
+- Repository: https://github.com/m7md-ib/staybase (public). CI runs all tests on every push to main; first run passed 2026-12-23
