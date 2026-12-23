@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{type.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{type.title}">Room types</h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <p th:if="${types.isEmpty()}" th:text="#{type.empty}">No types</p>
+  <table th:unless="${types.isEmpty()}" class="compact">
+    <thead><tr>
+      <th scope="col" th:text="#{type.ar}">Arabic</th><th scope="col" th:text="#{type.en}">English</th>
+      <th scope="col"><span class="visually-hidden" th:text="#{form.edit}">Edit</span></th>
+    </tr></thead>
+    <tbody><tr th:each="type : ${types}">
+      <td lang="ar"><bdi th:text="${type.nameAr}">Name</bdi></td>
+      <td lang="en"><bdi th:text="${type.nameEn}">Name</bdi></td>
+      <td><a th:href="@{/manage/room-types/{id}(id=${type.id})}" th:text="#{form.edit}"
+             th:aria-label="#{form.edit} + ' ' + ${type.name(#locale)}">Edit</a></td>
+    </tr></tbody>
+  </table>
+  <h2 th:text="${typeId == null} ? #{type.add} : #{type.edit}">Add type</h2>
+  <form class="narrow" th:action="${typeId == null} ? @{/manage/room-types} : @{/manage/room-types/{id}(id=${typeId})}"
+        th:object="${form}" method="post" novalidate>
+    <div th:replace="~{fields :: input('nameAr', #{type.ar}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('nameEn', #{type.en}, 'text', 'off', null)}"></div>
+    <button class="primary" th:text="#{form.save}">Save</button>
+  </form>
+  <p>
+    <a th:if="${typeId != null}" th:href="@{/manage/room-types}" th:text="#{form.cancel}">Cancel</a>
+    <a th:if="${typeId == null}" th:href="@{/manage/rooms}" th:text="#{room.back}">Back to rooms</a>
+  </p>
+</section>
+</body>
+</html>

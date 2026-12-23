@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{rooms.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{rooms.title}">Rooms</h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <p class="message bad" role="alert" th:if="${param.occupied}" th:text="#{room.occupied}">Occupied</p>
+  <p class="actions">
+    <a class="button" th:unless="${noTypes}" th:href="@{/manage/rooms/new}" th:text="#{room.add}">Add room</a>
+    <a th:href="@{/manage/room-types}" th:text="#{type.title}">Room types</a>
+  </p>
+  <p th:if="${noTypes}" th:text="#{rooms.notypes}">Add a type first</p>
+  <p th:if="${!noTypes and rooms.isEmpty()}" th:text="#{rooms.empty}">No rooms</p>
+  <table th:unless="${rooms.isEmpty()}">
+    <thead><tr>
+      <th scope="col" th:text="#{room.number}">Number</th><th scope="col" th:text="#{room.type}">Type</th>
+      <th scope="col" th:text="#{room.capacity}">Guests</th><th scope="col" th:text="#{room.price}">Price</th>
+      <th scope="col" th:text="#{room.status}">Status</th>
+    </tr></thead>
+    <tbody><tr th:each="room : ${rooms}">
+      <td><a th:href="@{/manage/rooms/{id}(id=${room.id})}" th:aria-label="#{room.edit(${room.roomNumber})}"><bdi dir="ltr" th:text="${room.roomNumber}">101</bdi></a></td>
+      <td><bdi th:text="${room.roomType.name(#locale)}">Double</bdi></td>
+      <td><span class="cell-label" th:text="#{room.capacity} + ': '">Guests: </span><span th:text="${room.capacity}">2</span></td>
+      <td><bdi dir="ltr" th:text="${hotel.money(room.pricePerNight)}">40.00 USD</bdi></td>
+      <td>
+        <span th:class="'status ' + ${room.status}" th:text="#{'room.status.' + ${room.status}}">Available</span>
+        <form th:unless="${room.status.name() == 'OCCUPIED'}" th:with="out=${room.status.name() == 'OUT_OF_SERVICE'}"
+              th:action="@{/manage/rooms/{id}/out-of-service(id=${room.id})}" method="post">
+          <input type="hidden" name="value" th:value="${!out}">
+          <button class="link" th:text="${out} ? #{room.return} : #{room.remove}">Take out of service</button>
+        </form>
+      </td>
+    </tr></tbody>
+  </table>
+</section>
+</body>
+</html>

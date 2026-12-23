@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{error.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{error.title}">Error</h1>
+  <p th:text="${status == 404} ? #{error.notfound} : (${status == 403} ? #{error.forbidden} : (${status == 429} ? #{error.limit} : (${status == 503} ? #{home.setup} : #{error.general})))">Message</p>
+  <p><a th:href="@{/}" th:text="#{error.home}">Home</a></p>
+</section>
+</body>
+</html>

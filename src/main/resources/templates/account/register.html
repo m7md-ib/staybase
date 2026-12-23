@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{register.title}, ~{::section})}">
+<body>
+<section class="panel narrow">
+  <h1 th:text="#{register.title}">Create account</h1>
+  <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+    <div th:replace="~{fields :: input('fullName', #{form.name}, 'text', 'name', null)}"></div>
+    <div th:replace="~{fields :: input('email', #{form.email.label}, 'email', 'email', null)}"></div>
+    <div th:replace="~{fields :: input('phone', #{form.phone.label}, 'tel', 'tel', #{form.phone.hint})}"></div>
+    <div th:replace="~{fields :: input('password', #{form.password}, 'password', 'new-password', #{form.password.hint})}"></div>
+    <div th:replace="~{fields :: input('confirmation', #{form.confirmation}, 'password', 'new-password', null)}"></div>
+    <button class="primary" th:text="#{register.title}">Create account</button>
+  </form>
+  <p><span th:text="#{register.existing}">Have an account?</span> <a th:href="@{/login}" th:text="#{nav.login}">Log in</a></p>
+</section>
+</body>
+</html>

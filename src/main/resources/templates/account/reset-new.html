@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{reset.new.title}, ~{::section})}">
+<body>
+<section class="panel narrow">
+  <h1 th:text="#{reset.new.title}">Choose a password</h1>
+  <th:block th:unless="${usable}">
+    <p class="message bad" role="alert" th:text="#{reset.invalid}">Invalid link</p>
+    <p><a th:href="@{/reset-password}" th:text="#{reset.again}">Request a new link</a></p>
+  </th:block>
+  <form th:if="${usable}" th:action="@{/reset-password/new}" th:object="${form}" method="post" novalidate>
+    <input type="hidden" th:field="*{token}">
+    <div th:replace="~{fields :: input('password', #{form.password.new}, 'password', 'new-password', #{form.password.hint})}"></div>
+    <div th:replace="~{fields :: input('confirmation', #{form.confirmation}, 'password', 'new-password', null)}"></div>
+    <button class="primary" th:text="#{reset.save}">Save password</button>
+  </form>
+</section>
+</body>
+</html>

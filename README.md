@@ -1,0 +1,54 @@
+# StayBase
+
+Hotel management system: Java 21, Spring Boot, Thymeleaf, MySQL 8.4.
+Requirements: [docs/product/prd.md](docs/product/prd.md). Plan: [docs/plan.md](docs/plan.md).
+
+University project. **Working now:** accounts with three roles, rooms, seasonal prices and the reception
+room board, in Arabic and English. **In progress:** booking. See the plan for the rest.
+
+## Run on Windows
+1. Install JDK 21 and MySQL 8.4, and finish MySQL setup with MySQL Configurator.
+2. In MySQL, as root, create the database and its user. Choose your own password:
+
+   ```sql
+   CREATE DATABASE staybase CHARACTER SET utf8mb4;
+   CREATE DATABASE staybase_test CHARACTER SET utf8mb4;
+   CREATE USER 'staybase'@'localhost' IDENTIFIED BY '<your password>';
+   GRANT ALL ON staybase.* TO 'staybase'@'localhost';
+   GRANT ALL ON staybase_test.* TO 'staybase'@'localhost';
+   ```
+3. In PowerShell, in this folder:
+
+   ```powershell
+   $env:STAYBASE_DB_PASSWORD = Read-Host "Database password"
+   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+   ```
+4. Open http://localhost:8080. Tables are created on first start. The `dev` profile adds a sample hotel
+   with ten rooms and a summer season.
+5. First manager: open the newest file in `dev-mail`, follow its link and choose a password. The `dev`
+   profile writes every email there instead of sending it. Expired link: use "Forgot your password?"
+   with `manager@example.com`.
+
+## Settings
+| Variable | Default |
+|---|---|
+| `STAYBASE_DB_URL` | `jdbc:mysql://localhost:3306/staybase` |
+| `STAYBASE_DB_USER` | `staybase` |
+| `STAYBASE_DB_PASSWORD` | none, required |
+| `STAYBASE_BASE_URL` | `http://localhost:8080`, used in emailed links |
+| `STAYBASE_MANAGER_EMAIL`, `STAYBASE_MANAGER_PHONE` | none; creates the first manager if there is none |
+| `STAYBASE_ID_KEY` | none, required without `dev`: 32 random bytes in Base64 that encrypt ID numbers. Losing it makes them unreadable |
+| `STAYBASE_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `STAYBASE_MAIL_FROM` | mail server, not used by `dev` |
+
+## Test
+`.\mvnw.cmd test` runs tests that need no database. For all tests, use the test database.
+They delete its accounts and rooms, and refuse to run on a database whose name does not end in `_test`:
+
+```powershell
+$env:STAYBASE_DB_URL = "jdbc:mysql://localhost:3306/staybase_test"
+.\mvnw.cmd verify
+```
+
+## Code layout
+One package per feature under `com.staybase`; `shared` holds common configuration. Database changes
+are new files in `src/main/resources/db/migration`; never edit one that has already run.

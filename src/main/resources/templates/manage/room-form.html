@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${roomId == null} ? #{room.add} : #{room.edit(${form.roomNumber})}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="${roomId == null} ? #{room.add} : #{room.edit(${form.roomNumber})}">Room</h1>
+  <form class="narrow" th:action="${roomId == null} ? @{/manage/rooms/new} : @{/manage/rooms/{id}(id=${roomId})}"
+        th:object="${form}" method="post" novalidate>
+    <div th:replace="~{fields :: input('roomNumber', #{room.number}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: select('roomTypeId', #{room.type}, ${types})}"></div>
+    <div th:replace="~{fields :: input('floor', #{room.floor}, 'number', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('capacity', #{room.capacity}, 'number', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('pricePerNight', #{room.price.in(${currency})}, 'number', 'off', #{room.price.hint})}"></div>
+    <button class="primary" th:text="#{form.save}">Save</button>
+  </form>
+  <p><a th:href="@{/manage/rooms}" th:text="#{room.back}">Back to rooms</a></p>
+</section>
+</body>
+</html>

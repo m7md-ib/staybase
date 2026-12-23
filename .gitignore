@@ -1,0 +1,38 @@
+target/
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Base .gitignore for new projects. Merge into the project's .gitignore.
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+.turbo/
+.vercel/
+*.log
+
+# Secrets: never commit. Keep .env.example (placeholders only).
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tool output
+.playwright-mcp/
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
+
+# Emails written by the dev profile; they contain working links
+dev-mail/
+
+# Encryption key created by the dev profile
+dev-data/

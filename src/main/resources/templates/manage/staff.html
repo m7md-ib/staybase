@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{staff.title}, ~{::section})}">
+<body>
+<section class="panel ">
+  <h1 th:text="#{staff.title}">Staff</h1>
+  <p class="message good" role="status" th:if="${param.added}" th:text="#{staff.added}">Added</p>
+  <table>
+    <thead><tr>
+      <th scope="col" th:text="#{form.name}">Name</th><th scope="col" th:text="#{staff.role}">Role</th>
+      <th scope="col" th:text="#{staff.contact}">Contact</th><th scope="col" th:text="#{staff.status}">Status</th>
+    </tr></thead>
+    <tbody><tr th:each="member : ${staff}">
+      <td><bdi th:text="${member.firstName + ' ' + member.lastName}">Name</bdi></td>
+      <td th:text="#{'role.' + ${member.role}}">Role</td>
+      <td><bdi dir="ltr" th:text="${member.email}">Email</bdi><br><bdi dir="ltr" th:text="${member.phone}">Phone</bdi></td>
+      <td>
+        <span th:text="${member.enabled} ? #{staff.active} : #{staff.inactive}">Active</span>
+        <form th:if="${member.role.name() == 'RECEPTIONIST'}" th:action="@{/manage/staff/{id}/enabled(id=${member.id})}" method="post">
+          <input type="hidden" name="enabled" th:value="${!member.enabled}">
+          <button class="link" th:text="${member.enabled} ? #{staff.disable} : #{staff.enable}">Switch off</button>
+        </form>
+      </td>
+    </tr></tbody>
+  </table>
+  <h2 th:text="#{staff.add}">Add receptionist</h2>
+  <p th:text="#{staff.add.intro}">Intro</p>
+  <form class="narrow" th:action="@{/manage/staff}" th:object="${form}" method="post" novalidate>
+    <div th:replace="~{fields :: input('firstName', #{staff.first}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('lastName', #{staff.last}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('email', #{form.email.label}, 'email', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('phone', #{form.phone.label}, 'tel', 'off', #{form.phone.hint})}"></div>
+    <button class="primary" th:text="#{staff.add}">Add receptionist</button>
+  </form>
+</section>
+</body>
+</html>

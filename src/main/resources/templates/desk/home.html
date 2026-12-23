@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{desk.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{desk.title}">Reception</h1>
+  <p th:if="${floors.isEmpty()}" th:text="#{desk.empty}">No rooms</p>
+  <ul class="counts" th:unless="${floors.isEmpty()}">
+    <li th:each="status : ${statuses}" th:class="'status ' + ${status}"
+        th:text="#{'room.status.' + ${status}} + ': ' + ${counts.getOrDefault(status, 0L)}">Available: 4</li>
+  </ul>
+  <th:block th:each="floor : ${floors}">
+    <h2 th:text="#{desk.floor(${floor.key})}">Floor 1</h2>
+    <ul class="rack">
+      <li th:each="room : ${floor.value}" th:class="'tag ' + ${room.status}">
+        <b><bdi dir="ltr" th:text="${room.roomNumber}">101</bdi></b>
+        <span class="state" th:text="#{'room.status.' + ${room.status}}">Available</span>
+        <small><bdi th:text="${room.roomType.name(#locale)}">Double</bdi></small>
+        <small th:text="#{room.capacity} + ': ' + ${room.capacity}">Guests: 2</small>
+      </li>
+    </ul>
+  </th:block>
+</section>
+</body>
+</html>

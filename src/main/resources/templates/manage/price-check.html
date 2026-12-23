@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{check.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{check.title}">Check a price</h1>
+  <form class="narrow" th:action="@{/manage/prices/check}" th:object="${form}" method="get" novalidate>
+    <div th:replace="~{fields :: select('roomId', #{check.room}, ${rooms})}"></div>
+    <div th:replace="~{fields :: input('checkIn', #{stay.checkin}, 'date', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('checkOut', #{stay.checkout}, 'date', 'off', null)}"></div>
+    <button class="primary" th:text="#{check.submit}">Show price</button>
+  </form>
+  <th:block th:if="${price != null}">
+    <h2 th:text="#{check.result}">Price</h2>
+    <table class="compact">
+      <thead><tr>
+        <th scope="col" th:text="#{check.night}">Night</th><th scope="col" th:text="#{season.name}">Season</th>
+        <th scope="col" class="amount" th:text="#{check.price}">Price</th>
+      </tr></thead>
+      <tbody><tr th:each="night : ${price.nights}">
+        <td><bdi th:text="${#temporals.format(night.date, 'd MMM yyyy', #locale)}">1 Jul</bdi></td>
+        <td><bdi th:text="${night.season ?: '-'}">Summer</bdi></td>
+        <td class="amount"><bdi dir="ltr" th:text="${hotel.money(night.price)}">40.00</bdi></td>
+      </tr></tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="2" th:text="#{check.subtotal}">Subtotal</th>
+          <td class="amount"><bdi dir="ltr" th:text="${hotel.money(price.subtotal)}">40.00</bdi></td></tr>
+        <tr><th scope="row" colspan="2" th:text="#{check.tax}">Tax</th>
+          <td class="amount"><bdi dir="ltr" th:text="${hotel.money(price.tax)}">4.00</bdi></td></tr>
+        <tr class="total"><th scope="row" colspan="2" th:text="#{check.total}">Total</th>
+          <td class="amount"><bdi dir="ltr" th:text="${hotel.money(price.total)}">44.00</bdi></td></tr>
+      </tfoot>
+    </table>
+  </th:block>
+  <p><a th:href="@{/manage/prices}" th:text="#{check.back}">Back</a></p>
+</section>
+</body>
+</html>

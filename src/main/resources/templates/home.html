@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{home.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <th:block th:if="${hotel != null}">
+    <h1 th:text="#{home.welcome(${hotel.name})}">Welcome</h1>
+    <p th:text="#{home.intro}">Intro</p>
+    <dl class="facts">
+      <div><dt th:text="#{home.checkin}">Check-in</dt><dd><bdi th:text="${hotel.checkInTime}">14:00</bdi></dd></div>
+      <div><dt th:text="#{home.checkout}">Check-out</dt><dd><bdi th:text="${hotel.checkOutTime}">12:00</bdi></dd></div>
+      <div><dt th:text="#{home.stars}">Rating</dt><dd th:text="#{home.stars.value(${hotel.stars})}">4</dd></div>
+      <div><dt th:text="#{home.location}">Address</dt><dd><bdi th:text="${hotel.location}">Address</bdi></dd></div>
+    </dl>
+    <p class="note" th:text="#{home.soon}">Soon</p>
+  </th:block>
+  <th:block th:if="${hotel == null}">
+    <h1>StayBase</h1>
+    <p th:text="#{home.setup}">Not set up</p>
+  </th:block>
+</section>
+</body>
+</html>

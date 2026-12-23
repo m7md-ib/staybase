@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{season.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{season.title}">Seasonal prices</h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <p class="message good" role="status" th:if="${param.deleted}" th:text="#{season.deleted}">Deleted</p>
+  <p th:text="#{season.intro}">Intro</p>
+  <p><a th:href="@{/manage/prices/check}" th:text="#{check.title}">Check a price</a></p>
+  <p th:if="${seasons.isEmpty()}" th:text="#{season.empty}">No seasons</p>
+  <table th:unless="${seasons.isEmpty()}">
+    <thead><tr>
+      <th scope="col" th:text="#{season.name}">Season</th><th scope="col" th:text="#{room.type}">Type</th>
+      <th scope="col" th:text="#{season.nights}">Nights</th><th scope="col" th:text="#{season.change}">Change</th>
+      <th scope="col"><span class="visually-hidden" th:text="#{form.edit}">Edit</span></th>
+    </tr></thead>
+    <tbody><tr th:each="season : ${seasons}">
+      <td><bdi th:text="${season.name}">Summer</bdi></td>
+      <td><bdi th:text="${season.roomType.name(#locale)}">Double</bdi></td>
+      <td><bdi th:text="${#temporals.format(season.firstNight, 'd MMM yyyy', #locale)}">1 Jul</bdi>
+        <span th:text="#{season.to}">to</span>
+        <bdi th:text="${#temporals.format(season.lastNight, 'd MMM yyyy', #locale)}">31 Aug</bdi></td>
+      <td><bdi dir="ltr" th:text="${(season.changePercent.signum() > 0 ? '+' : '') + season.changePercent.toPlainString() + '%'}">+20%</bdi></td>
+      <td>
+        <a th:href="@{/manage/prices/{id}(id=${season.id})}" th:text="#{form.edit}"
+           th:aria-label="#{form.edit} + ' ' + ${season.name} + ' ' + ${season.roomType.name(#locale)}">Edit</a>
+        <form th:action="@{/manage/prices/{id}/delete(id=${season.id})}" method="post">
+          <button class="link" th:text="#{form.delete}"
+                  th:aria-label="#{form.delete} + ' ' + ${season.name} + ' ' + ${season.roomType.name(#locale)}">Delete</button>
+        </form>
+      </td>
+    </tr></tbody>
+  </table>
+  <h2 th:text="${seasonId == null} ? #{season.add} : #{season.edit}">Add season</h2>
+  <form class="narrow" th:action="${seasonId == null} ? @{/manage/prices} : @{/manage/prices/{id}(id=${seasonId})}"
+        th:object="${form}" method="post" novalidate>
+    <div th:replace="~{fields :: input('name', #{season.name}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: select('roomTypeId', #{room.type}, ${types})}"></div>
+    <div th:replace="~{fields :: input('firstNight', #{season.first}, 'date', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('lastNight', #{season.last}, 'date', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('changePercent', #{season.change.label}, 'number', 'off', #{season.change.hint})}"></div>
+    <button class="primary" th:text="#{form.save}">Save</button>
+  </form>
+  <p th:if="${seasonId != null}"><a th:href="@{/manage/prices}" th:text="#{form.cancel}">Cancel</a></p>
+</section>
+</body>
+</html>

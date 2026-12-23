@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{login.title}, ~{::section})}">
+<body>
+<section class="panel narrow">
+  <h1 th:text="#{login.title}">Log in</h1>
+  <p class="message bad" role="alert" th:if="${param.error}" th:text="#{login.error}">Error</p>
+  <p class="message" role="status" th:if="${param.expired}" th:text="#{login.expired}">Expired</p>
+  <p class="message" role="status" th:if="${param.logout}" th:text="#{login.logout}">Logged out</p>
+  <p class="message good" role="status" th:if="${param.registered}" th:text="#{login.registered}">Registered</p>
+  <p class="message good" role="status" th:if="${param.changed}" th:text="#{login.changed}">Changed</p>
+  <form th:action="@{/login}" method="post">
+    <div class="field">
+      <label for="username" th:text="#{login.username}">Email or phone</label>
+      <input id="username" name="username" type="text" dir="ltr" autocomplete="username" required>
+      <p class="hint" th:text="#{form.phone.hint}">Hint</p>
+    </div>
+    <div class="field">
+      <label for="password" th:text="#{form.password}">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="primary" th:text="#{login.submit}">Log in</button>
+  </form>
+  <p><a th:href="@{/reset-password}" th:text="#{login.forgot}">Forgot password?</a></p>
+  <p><span th:text="#{login.new}">New?</span> <a th:href="@{/register}" th:text="#{nav.register}">Register</a></p>
+</section>
+</body>
+</html>

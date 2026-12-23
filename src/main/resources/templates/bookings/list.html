@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{bookings.title}, ~{::section})}">
+<body>
+<section class="panel ">
+  <h1 th:text="#{bookings.title}">My bookings</h1>
+  <p th:text="#{bookings.empty}">No bookings</p>
+</section>
+</body>
+</html>

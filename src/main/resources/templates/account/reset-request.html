@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{reset.title}, ~{::section})}">
+<body>
+<section class="panel narrow">
+  <h1 th:text="#{reset.title}">Reset password</h1>
+  <p class="message good" role="status" th:if="${param.sent}" th:text="#{reset.sent}">Sent</p>
+  <th:block th:unless="${param.sent}">
+    <p th:text="#{reset.intro}">Intro</p>
+    <form th:action="@{/reset-password}" method="post">
+      <div class="field">
+        <label for="email" th:text="#{form.email.label}">Email</label>
+        <input id="email" name="email" type="email" dir="ltr" autocomplete="email" required>
+      </div>
+      <button class="primary" th:text="#{reset.submit}">Send link</button>
+    </form>
+  </th:block>
+  <p><a th:href="@{/login}" th:text="#{reset.back}">Back to log in</a></p>
+</section>
+</body>
+</html>

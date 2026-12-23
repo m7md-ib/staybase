@@ -1,0 +1,95 @@
+# Data model
+
+Source of truth: `src/main/resources/db/migration/V1__initial_schema.sql`. Attributes below are abbreviated.
+
+```mermaid
+erDiagram
+  APP_USER ||--o| GUEST : "has account"
+  APP_USER ||--o| EMPLOYEE : "is staff"
+  APP_USER ||--o{ PASSWORD_RESET_TOKEN : requests
+  APP_USER ||--o{ RESERVATION : creates
+  APP_USER ||--o{ NOTIFICATION : receives
+  APP_USER |o--o{ PAYMENT : records
+  APP_USER |o--o{ SERVICE_REQUEST : handles
+  GUEST ||--o{ RESERVATION : books
+  ROOM_TYPE ||--o{ ROOM : classifies
+  ROOM_TYPE ||--o{ SEASONAL_RATE : "priced by"
+  ROOM ||--o{ RESERVATION : "is booked in"
+  RESERVATION ||--|{ RESERVATION_NIGHT : "consists of"
+  RESERVATION ||--o{ PAYMENT : "paid by"
+  PAYMENT |o--o{ PAYMENT : "refunded by"
+  RESERVATION ||--o| INVOICE : "billed by"
+  INVOICE ||--|{ INVOICE_LINE : contains
+  RESERVATION ||--o{ SERVICE_REQUEST : "orders during stay"
+  RESERVATION ||--o{ BOOKING_EMAIL : triggers
+  SERVICE_REQUEST ||--|{ SERVICE_REQUEST_ITEM : contains
+  SERVICE_ITEM ||--o{ SERVICE_REQUEST_ITEM : "ordered as"
+  SERVICE_REQUEST ||--o{ NOTIFICATION : triggers
+  HOTEL { int id PK
+    string name
+    decimal tax_rate
+    string currency }
+  APP_USER { bigint id PK
+    string email UK
+    string phone UK
+    enum role }
+  GUEST { bigint id PK
+    bigint user_id FK
+    string full_name
+    bytes id_number_cipher }
+  EMPLOYEE { bigint user_id PK,FK
+    string first_name
+    string last_name }
+  ROOM { int id PK
+    string room_number UK
+    int capacity
+    decimal price_per_night
+    enum status }
+  RESERVATION { bigint id PK
+    string booking_number UK
+    bigint guest_id FK
+    int room_id FK
+    date check_in_date
+    date check_out_date
+    enum status }
+  RESERVATION_NIGHT { bigint reservation_id PK,FK
+    date stay_date PK
+    int room_id FK
+    decimal price
+    int blocks_room }
+  PAYMENT { bigint id PK
+    enum kind
+    enum method
+    decimal amount }
+  INVOICE { bigint id PK
+    string invoice_number UK
+    decimal total }
+```
+
+`HOTEL` is a single settings row, so nothing references it.
+
+## Changes from the presentation ERD
+| Presentation | Now | Why |
+|---|---|---|
+| One booking, many guests | One guest, many bookings | The diagram contradicted its own tables |
+| Booking is a weak entity | Strong entity with its own key | It has a booking number |
+| Three status columns on Room | One `status` | A room could be free and occupied at once |
+| Booking to Payment 1:1 | 1:N | Refunds, desk payments, service charges |
+| Food and Service, no junction tables | `service_item` + request + request item | Same behaviour; orders need quantity and price |
+| Food_type as key, QR_code in Payment | Removed | One dish per type; unrelated column |
+| Hotel_ID on Room and Employee | Removed | One hotel in this release |
+| Salary, birth date | Removed | HR features are out of scope |
+| No accounts, invoice, seasons, ID number | Added | Required by the SRS |
+
+## How double booking is prevented
+Each booked night is a row in `reservation_night`, unique on room + night. If two people book the
+same room together, MySQL accepts one and rejects the other. The check-out day has no row, so the
+next guest can arrive that day.
+
+## Rules enforced by the application
+Room capacity, non-overlapping seasons, the 24-hour limit, valid status changes, unpaid balance at
+check-out, refunds not above the original charge, and service requests only while checked in.
+
+## Lifecycle
+Bookings, payments and invoices are never deleted; status changes instead. Changing dates replaces
+the night rows in one transaction. How long ID numbers are kept must follow local law: undecided.
