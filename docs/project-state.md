@@ -3,8 +3,8 @@
 > Single source of truth for progress across sessions. Read first, update at every change.
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
-- **Current stage:** 4 Build, M8 ready for review
-- **Next step:** After M8 is approved, merge `feat/reports` and start M9: security review, load test, browsers, restore, manual, ZIP
+- **Current stage:** 4 Build, M9 in progress
+- **Next step:** M9 on `feat/handover`: security review, hotel details, load test, browsers, restore, manual, ZIP
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -13,7 +13,7 @@
 | G1 Discover (PRD, scope) | approved | 2026-12-22 | docs/product/prd.md |
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
-| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: ready for review |
+| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: approved 2026-12-24; M9: in progress |
 | G5 Verify | pending | | |
 | G6 Production deploy approval | pending | | |
 
