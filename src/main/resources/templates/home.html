@@ -29,6 +29,7 @@
   <th:block th:if="${hotel == null}">
     <h1>StayBase</h1>
     <p th:text="#{home.setup}">Not set up</p>
+    <p th:if="${signedIn != null and signedIn.role.name() == 'MANAGER'}"><a class="button" th:href="@{/manage/hotel}" th:text="#{hotel.title}">Hotel details</a></p>
   </th:block>
 </section>
 </body>

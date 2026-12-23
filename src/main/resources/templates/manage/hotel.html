@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{hotel.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{hotel.title}">Hotel details</h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <form class="narrow" th:action="@{/manage/hotel}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <div th:replace="~{fields :: input('name', #{hotel.name}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('location', #{home.location}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('stars', #{hotel.stars}, 'number', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('email', #{form.email.label}, 'email', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('phone', #{form.phone.label}, 'tel', 'off', #{form.phone.hint})}"></div>
+    <div th:replace="~{fields :: input('checkInTime', #{home.checkin}, 'time', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('checkOutTime', #{home.checkout}, 'time', 'off', null)}"></div>
+    <div th:replace="~{fields :: select('currency', #{hotel.currency}, ${currencies})}"></div>
+    <p class="hint" th:text="#{hotel.currency.hint}">Fixed after the first booking</p>
+    <div th:replace="~{fields :: input('taxPercent', #{hotel.tax}, 'number', 'off', #{hotel.tax.hint})}"></div>
+    <div th:replace="~{fields :: select('timeZone', #{hotel.zone}, ${timeZones})}"></div>
+    <button class="primary" th:text="#{form.save}">Save</button>
+  </form>
+</section>
+</body>
+</html>
