@@ -50,6 +50,10 @@ public class ReservationController {
 
     @ModelAttribute("base")
     String base(@AuthenticationPrincipal SignedInUser user) {
+        return bookingsPath(user);
+    }
+
+    public static String bookingsPath(SignedInUser user) {
         return switch (user.getRole()) {
             case GUEST -> GUEST;
             case RECEPTIONIST -> DESK;
@@ -179,6 +183,8 @@ public class ReservationController {
         model.addAttribute("canPayOnline", user.getRole() == Role.GUEST && payments.onlineAvailable());
         model.addAttribute("canChange", user.getRole() != Role.MANAGER && booking.changeable());
         model.addAttribute("canCancel", user.getRole() != Role.MANAGER && booking.cancellable(reception));
+        model.addAttribute("canCheckIn", reception && booking.arrivalOpen());
+        model.addAttribute("canMarkNoShow", reception && booking.absent());
         model.addAttribute("hotel", hotels.get());
     }
 

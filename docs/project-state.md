@@ -3,8 +3,8 @@
 > Single source of truth for progress across sessions. Read first, update at every change.
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
-- **Current stage:** 4 Build, M6 in progress
-- **Next step:** Build M6 on `feat/stay`: check-in, check-out, invoice
+- **Current stage:** 4 Build, M6 ready for review
+- **Next step:** User reviews M6; after approval merge `feat/stay` into main and start M7
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -13,7 +13,7 @@
 | G1 Discover (PRD, scope) | approved | 2026-12-22 | docs/product/prd.md |
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
-| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: in progress |
+| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: ready for review |
 | G5 Verify | pending | | |
 | G6 Production deploy approval | pending | | |
 
@@ -35,8 +35,10 @@
   check-out. So a guest can add nights without paying for them first
 - A real payment provider needs its host in the `form-action` content policy
 - The external front-end review prompt is in `frontend-review/` (local only, not committed)
-- For M6: check-out must refuse a balance (`PaymentService.ledger`). Check-in must lock the room row (`RoomRepository.findAndLock`)
-  and refuse any room that is not Available
+- Extending a stay after check-in is not possible yet: reception makes a new booking for the extra nights. An
+  overdue guest is shown on the reception page, and the extra nights are not charged automatically
+- For M7: service charges must join `BookingDetails.amountDue` and `Invoice.draft` together, and orders must lock the
+  booking so that none arrives during check-out
 - No screen for hotel details yet (name, currency, tax): a hotel without sample data needs one SQL row. Decide by M9
 - Permanent JDK 21 and MySQL 8.4.9 install still waits on the Windows prompt. M1 was verified with temporary portable copies
 

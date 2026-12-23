@@ -73,6 +73,8 @@ a receptionist's account off **[A]**.
   The manager enters the price before tax. A season changes the price of one room type by a percentage;
   seasons of a type cannot overlap **[A]**. The longest stay is 90 nights **[A]**.
 - D3 Check-in 2:00 PM, check-out 12:00 PM.
+  On the check-in day reception may let the guest in earlier if the room is ready, and later until the last
+  booked night is over **[A]**.
 - D4 ID or passport number is required at check-in.
 - D5 Guests cannot exceed room capacity.
 - D6 Check-out date must be after check-in date.
@@ -87,6 +89,10 @@ a receptionist's account off **[A]**.
 - D12 **[A]** Desk payments are refunded at the desk and recorded.
 - D13 **[A]** Room status describes the room now. Future availability comes from reservations,
   so a room that needs cleaning can still be booked for next week, but not checked into.
+- D14 **[A]** If the booked room is not ready, reception can choose another ready room at check-in. The booked
+  price stays.
+- D15 **[A]** A guest who leaves early pays all booked nights; the unused nights become free for others.
+- D16 **[A]** From the day after the check-in date, reception can record a no-show, which frees the room.
 
 Reservation states: Pending Payment, Confirmed, Checked In, Checked Out, Cancelled, Expired,
 No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service.

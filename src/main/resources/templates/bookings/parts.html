@@ -21,6 +21,37 @@
   </tfoot>
 </table>
 
+<!-- Who stays, when and where. "number" shows the room number. -->
+<dl th:fragment="who(r, number)" class="facts">
+  <div><dt th:text="#{booking.guest}">Guest</dt><dd><bdi th:text="${r.guest.fullName}">Name</bdi></dd></div>
+  <div><dt th:text="#{stay.checkin}">Check-in</dt><dd><bdi th:text="${#temporals.format(r.checkInDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi></dd></div>
+  <div><dt th:text="#{stay.checkout}">Check-out</dt><dd><bdi th:text="${#temporals.format(r.checkOutDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi></dd></div>
+  <div><dt th:text="#{check.room}">Room</dt><dd><bdi th:text="${r.room.roomType.name(#locale)}">Double</bdi>
+    <bdi dir="ltr" th:if="${number}" th:text="${r.room.roomNumber}">101</bdi></dd></div>
+  <div><dt th:text="#{room.capacity}">Guests</dt><dd th:text="${r.guestCount}">2</dd></div>
+</dl>
+
+<!-- Invoice lines, tax and total, then what was paid. -->
+<table th:fragment="bill(invoice, ledger)" class="compact">
+  <thead><tr>
+    <th scope="col" th:text="#{invoice.item}">Item</th>
+    <th scope="col" class="amount" th:text="#{payment.amount}">Amount</th>
+  </tr></thead>
+  <tbody><tr th:each="line : ${invoice.lines}">
+    <td><span th:text="#{'invoice.line.' + ${line.kind}}">Room</span><br><bdi class="small" dir="ltr" th:text="${line.description}">101</bdi><br>
+      <bdi class="small" dir="ltr" th:text="${line.quantity + ' × ' + hotel.money(line.unitPrice)}">2 × 60.00</bdi></td>
+    <td class="amount"><bdi dir="ltr" th:text="${hotel.money(line.total())}">120.00</bdi></td>
+  </tr></tbody>
+  <tfoot>
+    <tr><th scope="row" th:text="#{check.subtotal}">Subtotal</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(invoice.subtotal)}">120.00</bdi></td></tr>
+    <tr><th scope="row" th:text="#{check.tax}">Tax</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(invoice.tax)}">12.00</bdi></td></tr>
+    <tr class="total"><th scope="row" th:text="#{check.total}">Total</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(invoice.total)}">132.00</bdi></td></tr>
+    <tr><th scope="row" th:text="#{payment.charged}">Paid</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(ledger.charged)}">132.00</bdi></td></tr>
+    <tr th:if="${ledger.refunded.signum() > 0}"><th scope="row" th:text="#{payment.refunded}">Refunded</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(ledger.refunded)}">0.00</bdi></td></tr>
+    <tr class="total"><th scope="row" th:text="#{payment.balance}">Balance</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(ledger.balance)}">0.00</bdi></td></tr>
+  </tfoot>
+</table>
+
 <!-- Dates and number of guests. Sent with GET, so a search can be repeated or bookmarked. -->
 <form th:fragment="stay(action)" class="stay-form" th:action="${action}" th:object="${form}" method="get" novalidate>
   <div th:replace="~{fields :: input('checkIn', #{stay.checkin}, 'date', 'off', null)}"></div>

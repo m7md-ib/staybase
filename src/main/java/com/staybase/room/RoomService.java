@@ -108,4 +108,13 @@ public class RoomService {
         }
         return true;
     }
+
+    /** Reception confirms the cleaning after a check-out (D8). Other states stay as they are. */
+    @Transactional
+    public void confirmClean(Long id) {
+        Room room = rooms.findAndLock(id).orElseThrow(NotFoundException::new);
+        if (room.getStatus() == RoomStatus.NEEDS_CLEANING) {
+            room.setStatus(RoomStatus.AVAILABLE);
+        }
+    }
 }

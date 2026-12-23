@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{checkin.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{checkin.title}">Check in</h1>
+  <dl th:replace="~{bookings/parts :: who(${reservation}, true)}"></dl>
+  <p class="message bad" role="alert" th:unless="${bookedRoomReady}"
+     th:text="#{checkin.room.notready(${reservation.room.roomNumber})}">The booked room is not ready</p>
+  <form class="narrow" th:action="@{/desk/bookings/{n}/check-in(n=${reservation.bookingNumber})}" th:object="${form}" method="post" novalidate>
+    <div th:replace="~{fields :: select('roomId', #{check.room}, ${rooms})}"></div>
+    <p class="hint" th:text="#{checkin.room.hint}">The booked price stays</p>
+    <p th:if="${idEnding != null}" th:text="#{checkin.id.stored(${idEnding})}">ID on record</p>
+    <th:block th:if="${idEnding == null}">
+      <div th:replace="~{fields :: select('idType', #{checkin.id.type}, ${idTypes})}"></div>
+      <div th:replace="~{fields :: input('idNumber', #{guest.id.number}, 'text', 'off', #{checkin.id.hint})}"></div>
+    </th:block>
+    <button class="primary" th:text="#{checkin.confirm}">Check in</button>
+  </form>
+  <p><a th:href="@{/desk/bookings/{n}(n=${reservation.bookingNumber})}" th:text="#{booking.keep}">Back</a></p>
+</section>
+</body>
+</html>

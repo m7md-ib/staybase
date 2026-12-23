@@ -53,6 +53,22 @@ public class GuestService {
         return number.substring(Math.max(0, number.length() - VISIBLE_DIGITS));
     }
 
+    /** At check-in: stores the given document unless one is already on record (D4). */
+    @Transactional
+    public void requireId(Long guestId, IdType type, String number) {
+        Guest guest = guest(guestId);
+        if (guest.getIdType() != null) {
+            return;
+        }
+        if (type == null) {
+            throw new RuleException("idType", "guest.id.type.missing");
+        }
+        if (number.isEmpty()) {
+            throw new RuleException("idNumber", "guest.id.number.missing");
+        }
+        guest.setIdDocument(type, cipher.encrypt(number));
+    }
+
     /** @param id null to add a guest */
     @Transactional
     public Long save(Long id, GuestForm form) {

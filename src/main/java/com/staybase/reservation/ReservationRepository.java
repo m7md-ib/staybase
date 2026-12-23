@@ -41,6 +41,21 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             """)
     List<Reservation> findOfUser(Long userId);
 
+    /** @param lastCheckIn also finds guests who were expected earlier and have not come */
+    @Query("""
+            SELECT r FROM Reservation r JOIN FETCH r.guest g JOIN FETCH r.room m JOIN FETCH m.roomType
+            WHERE r.status = CONFIRMED AND r.checkInDate <= :lastCheckIn
+            ORDER BY r.checkInDate, g.fullName, r.id
+            """)
+    List<Reservation> findExpected(LocalDate lastCheckIn);
+
+    @Query("""
+            SELECT r FROM Reservation r JOIN FETCH r.guest JOIN FETCH r.room m JOIN FETCH m.roomType
+            WHERE r.status = CHECKED_IN
+            ORDER BY r.checkOutDate, LENGTH(m.roomNumber), m.roomNumber
+            """)
+    List<Reservation> findStaying();
+
     @Query("""
             SELECT r FROM Reservation r JOIN FETCH r.guest g JOIN FETCH r.room m JOIN FETCH m.roomType
             WHERE (:status IS NULL OR r.status = :status)

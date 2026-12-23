@@ -38,6 +38,13 @@ class NightRepository {
                 .update();
     }
 
+    /** Frees the nights a guest who leaves early will not use. */
+    void releaseFrom(Long reservationId, LocalDate firstFree) {
+        jdbc.sql("UPDATE reservation_night SET blocks_room = NULL WHERE reservation_id = ? AND stay_date >= ?")
+                .params(reservationId, firstFree)
+                .update();
+    }
+
     List<Night> of(Long reservationId) {
         return jdbc.sql("SELECT stay_date, price FROM reservation_night WHERE reservation_id = ? ORDER BY stay_date")
                 .param(reservationId)

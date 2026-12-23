@@ -6,6 +6,8 @@
   <p class="message good" role="status" th:if="${param.booked}" th:text="#{booking.booked}">Booked</p>
   <p class="message good" role="status" th:if="${param.changed}" th:text="#{booking.changed}">Changed</p>
   <p class="message good" role="status" th:if="${param.cancelled}" th:text="#{booking.cancelled}">Cancelled</p>
+  <p class="message good" role="status" th:if="${param.arrived}" th:text="#{checkin.done}">Checked in</p>
+  <p class="message good" role="status" th:if="${param.noshow}" th:text="#{noshow.done}">No show</p>
   <p class="message good" role="status" th:if="${param.recorded}" th:text="#{payment.recorded}">Recorded</p>
   <p class="message good" role="status" th:if="${param.refunded}" th:text="#{payment.refund.recorded}">Refund recorded</p>
   <p class="message good" role="status" th:if="${param.paid != null and ledger.payable and ledger.balance.signum() == 0}" th:text="#{payment.received}">Paid</p>
@@ -24,7 +26,15 @@
     <div><dt th:text="#{room.capacity}">Guests</dt><dd th:text="${r.guestCount}">2</dd></div>
     <div th:unless="${base == '/bookings'}"><dt th:text="#{booking.guest}">Guest</dt><dd><bdi th:text="${r.guest.fullName}">Name</bdi><br>
       <bdi dir="ltr" class="small" th:text="${r.guest.phone}">Phone</bdi></dd></div>
+    <div th:if="${r.checkedInAt}"><dt th:text="#{checkin.at}">Arrived</dt><dd><bdi th:text="${#temporals.format(r.checkedInAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul</bdi></dd></div>
+    <div th:if="${r.checkedOutAt}"><dt th:text="#{checkout.at}">Left</dt><dd><bdi th:text="${#temporals.format(r.checkedOutAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul</bdi></dd></div>
   </dl>
+  <p class="actions" th:with="s=${booking.reservation.status.name()},n=${booking.reservation.bookingNumber}"
+     th:if="${canCheckIn or booking.reservation.status.name() == 'CHECKED_OUT' or (base == '/desk/bookings' and booking.reservation.status.name() == 'CHECKED_IN')}">
+    <a class="button" th:if="${canCheckIn}" th:href="@{/desk/bookings/{n}/check-in(n=${n})}" th:text="#{checkin.title}">Check in</a>
+    <a class="button" th:if="${s == 'CHECKED_IN'}" th:href="@{/desk/bookings/{n}/check-out(n=${n})}" th:text="#{checkout.title}">Check out</a>
+    <a class="button" th:if="${s == 'CHECKED_OUT'}" th:href="@{${base + '/' + n + '/invoice'}}" th:text="#{invoice.show}">Invoice</a>
+  </p>
   <table th:replace="~{bookings/parts :: price(${booking.price}, false)}"></table>
 
   <h2 th:text="#{payment.title}">Payment</h2>
@@ -66,6 +76,13 @@
       <a th:if="${canCancel}" th:href="@{${base + '/' + booking.reservation.bookingNumber + '/cancel'}}" th:text="#{booking.cancel}">Cancel</a>
     </p>
   </th:block>
+  <details class="narrow" th:if="${canMarkNoShow}">
+    <summary th:text="#{noshow.title}">The guest did not come</summary>
+    <p th:text="#{noshow.warn}">Cannot be undone</p>
+    <form th:action="@{/desk/bookings/{n}/no-show(n=${booking.reservation.bookingNumber})}" method="post">
+      <button class="danger" th:text="#{noshow.confirm}">Record as no-show</button>
+    </form>
+  </details>
   <p><a th:href="@{${base}}" th:text="#{booking.back}">Back</a></p>
 </section>
 </body>

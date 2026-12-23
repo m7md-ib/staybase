@@ -11,6 +11,7 @@ import com.staybase.room.Room;
 import com.staybase.room.RoomRepository;
 import com.staybase.room.RoomStatus;
 import com.staybase.room.StayPrice;
+import com.staybase.room.StayPrice.Night;
 import com.staybase.shared.NotFoundException;
 import com.staybase.shared.RuleException;
 import java.security.SecureRandom;
@@ -185,6 +186,48 @@ public class ReservationService {
         emails.add(reservation.getId(), BookingEmailQueue.Kind.CONFIRMED);
     }
 
+    /** For arrivals: into the booked room, or another ready one for the booked price. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void checkIn(Reservation reservation, Long roomId) {
+        Room room = rooms.findAndLock(roomId).orElseThrow(NotFoundException::new);
+        if (room.getStatus() != RoomStatus.AVAILABLE) {
+            throw new RuleException("roomId", "checkin.room.busy");
+        }
+        if (!roomId.equals(reservation.getRoom().getId())) {
+            move(reservation, room);
+        }
+        reservation.checkIn(Instant.now());
+        room.setStatus(RoomStatus.OCCUPIED);
+    }
+
+    /** For departures. Nights not used are free again, but stay on the bill. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void checkOut(Reservation reservation) {
+        Room room = rooms.findAndLock(reservation.getRoom().getId()).orElseThrow(NotFoundException::new);
+        reservation.checkOut(Instant.now());
+        nights.releaseFrom(reservation.getId(), hotels.get().today());
+        room.setStatus(RoomStatus.NEEDS_CLEANING);
+    }
+
+    /** The guest never came: the room is free again and nothing is refunded (D11). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void markNoShow(Reservation reservation) {
+        reservation.markNoShow();
+        nights.release(reservation.getId());
+    }
+
+    /** Confirmed bookings whose guest should be here by this day. */
+    @Transactional(readOnly = true)
+    public List<Reservation> expectedUntil(LocalDate day) {
+        return reservations.findExpected(day);
+    }
+
+    /** Guests in the hotel now. */
+    @Transactional(readOnly = true)
+    public List<Reservation> staying() {
+        return reservations.findStaying();
+    }
+
     @Transactional(readOnly = true)
     public BookingDetails details(String number, SignedInUser user) {
         return details(find(number, user));
@@ -256,9 +299,28 @@ public class ReservationService {
         Hotel hotel = hotels.get();
         StayPrice price = prices.priceOf(room.getId(), stay.getCheckIn(), stay.getCheckOut());
         reservation.setStay(room, stay.getCheckIn(), stay.getCheckOut(), stay.getGuests(), hotel.taxRate());
+        saveNights(reservation, room, price.nights());
+    }
+
+    private void move(Reservation reservation, Room room) {
+        LocalDate checkIn = reservation.getCheckInDate();
+        LocalDate checkOut = reservation.getCheckOutDate();
+        if (room.getCapacity() < reservation.getGuestCount()) {
+            throw new RuleException("roomId", "stay.capacity");
+        }
+        if (rooms.countTakenNights(room.getId(), checkIn, checkOut, reservation.getId()) > 0) {
+            throw new RuleException("roomId", "stay.taken");
+        }
+        List<Night> booked = nights.of(reservation.getId());
+        nights.delete(reservation.getId());
+        reservation.moveTo(room);
+        saveNights(reservation, room, booked);
+    }
+
+    private void saveNights(Reservation reservation, Room room, List<Night> booked) {
         reservations.saveAndFlush(reservation);
         try {
-            nights.add(reservation.getId(), room.getId(), price.nights());
+            nights.add(reservation.getId(), room.getId(), booked);
         } catch (DuplicateKeyException roomTaken) {
             throw new RuleException("roomId", "stay.taken");
         }

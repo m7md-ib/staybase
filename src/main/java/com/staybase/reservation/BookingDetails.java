@@ -2,6 +2,7 @@ package com.staybase.reservation;
 
 import com.staybase.room.StayPrice;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 
 /** @param changeDeadline last moment to change or cancel, in hotel time */
@@ -32,6 +33,22 @@ public record BookingDetails(Reservation reservation, StayPrice price, ZonedDate
                 || reservation.getStatus() == ReservationStatus.CANCELLED
                         && reservation.getCancelledAt().isBefore(changeDeadline.toInstant());
         return free ? BigDecimal.ZERO : price.total();
+    }
+
+    /** From the check-in day until the last booked night is over. Before 14:00 only if a room is ready. */
+    public boolean arrivalOpen() {
+        return reservation.getStatus() == ReservationStatus.CONFIRMED
+                && !today().isBefore(reservation.getCheckInDate())
+                && today().isBefore(reservation.getCheckOutDate());
+    }
+
+    /** The guest did not come on the check-in day, so the room may be given to others. */
+    public boolean absent() {
+        return reservation.getStatus() == ReservationStatus.CONFIRMED && today().isAfter(reservation.getCheckInDate());
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(changeDeadline.getZone());
     }
 
     public boolean changeable() {

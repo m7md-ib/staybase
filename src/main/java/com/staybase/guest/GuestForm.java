@@ -9,6 +9,8 @@ import java.util.Locale;
 
 public class GuestForm extends AccountForm {
 
+    public static final String ID_NUMBER = "|[A-Z0-9-]{4,30}";
+
     @NotBlank(message = "{form.required}")
     @Size(max = 120, message = "{form.long}")
     private String fullName;
@@ -16,7 +18,7 @@ public class GuestForm extends AccountForm {
     private IdType idType;
 
     /** Empty when editing means: keep the stored number. It is never sent back to the browser. */
-    @Pattern(regexp = "|[A-Z0-9-]{4,30}", message = "{guest.id.invalid}")
+    @Pattern(regexp = ID_NUMBER, message = "{guest.id.invalid}")
     private String idNumber = "";
 
     public static GuestForm of(Guest guest) {
@@ -49,6 +51,11 @@ public class GuestForm extends AccountForm {
     }
 
     public void setIdNumber(String input) {
+        idNumber = cleanIdNumber(input);
+    }
+
+    /** Accepts Arabic digits, spaces and small letters. */
+    public static String cleanIdNumber(String input) {
         var number = new StringBuilder();
         for (char c : Normalizer.normalize(input == null ? "" : input, Normalizer.Form.NFKC)
                 .toCharArray()) {
@@ -58,6 +65,6 @@ public class GuestForm extends AccountForm {
                 number.append(c);
             }
         }
-        idNumber = number.toString().toUpperCase(Locale.ROOT);
+        return number.toString().toUpperCase(Locale.ROOT);
     }
 }

@@ -3,6 +3,20 @@
 <body>
 <section class="panel">
   <h1 th:text="#{desk.title}">Reception</h1>
+  <div class="today">
+    <div th:each="group : ${ {'arrivals', 'departures'} }" th:with="list=${group == 'arrivals'} ? ${arrivals} : ${departures}">
+      <h2 th:text="#{'desk.' + ${group}} + ' (' + ${list.size()} + ')'">Arrivals (2)</h2>
+      <p th:if="${list.isEmpty()}" th:text="#{'desk.' + ${group} + '.none'}">Nobody</p>
+      <ul class="counts lines">
+        <li th:each="booking : ${list}" th:with="date=${group == 'arrivals'} ? ${booking.checkInDate} : ${booking.checkOutDate}">
+          <a th:href="@{/desk/bookings/{n}(n=${booking.bookingNumber})}"><bdi th:text="${booking.guest.fullName}">Guest</bdi></a>
+          <span><span th:text="#{check.room}">Room</span> <bdi dir="ltr" th:text="${booking.room.roomNumber}">101</bdi></span>
+          <span class="status PENDING" th:if="${date.isBefore(today)}"><span th:text="#{desk.since}">Since</span>
+            <bdi th:text="${#temporals.format(date, 'd MMM', #locale)}">1 Jul</bdi></span>
+        </li>
+      </ul>
+    </div>
+  </div>
   <p th:if="${floors.isEmpty()}" th:text="#{desk.empty}">No rooms</p>
   <ul class="counts" th:unless="${floors.isEmpty()}">
     <li th:each="status : ${statuses}" th:class="'status ' + ${status}"
@@ -12,10 +26,14 @@
     <h2 th:text="#{desk.floor(${floor.key})}">Floor 1</h2>
     <ul class="rack">
       <li th:each="room : ${floor.value}" th:class="'tag ' + ${room.status}">
-        <b><bdi dir="ltr" th:text="${room.roomNumber}">101</bdi></b>
+        <b th:with="number=${bookingByRoom.get(room.id)}"><a th:if="${number}" th:href="@{/desk/bookings/{n}(n=${number})}"><bdi dir="ltr" th:text="${room.roomNumber}">101</bdi></a><bdi
+            dir="ltr" th:unless="${number}" th:text="${room.roomNumber}">101</bdi></b>
         <span class="state" th:text="#{'room.status.' + ${room.status}}">Available</span>
         <small><bdi th:text="${room.roomType.name(#locale)}">Double</bdi></small>
         <small th:text="#{room.capacity} + ': ' + ${room.capacity}">Guests: 2</small>
+        <form th:if="${room.status.name() == 'NEEDS_CLEANING'}" th:action="@{/desk/rooms/{id}/clean(id=${room.id})}" method="post">
+          <button class="secondary"><span th:text="#{desk.clean}">Cleaned</span> <span class="visually-hidden" th:text="${room.roomNumber}">101</span></button>
+        </form>
       </li>
     </ul>
   </th:block>

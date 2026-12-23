@@ -199,6 +199,10 @@ select[aria-invalid] {
   color: var(--color-danger);
 }
 
+.hint + .field {
+  margin-block-start: var(--space-4);
+}
+
 button {
   min-height: var(--control-height);
   border: 0;
@@ -507,6 +511,60 @@ form + table {
   color: var(--color-on-primary);
 }
 
+.tag.OCCUPIED a {
+  color: inherit;
+}
+
+.tag.OCCUPIED :focus-visible {
+  outline-color: var(--color-on-primary);
+}
+
+.tag form {
+  width: 100%;
+  margin-block-start: var(--space-2);
+}
+
+.tag button {
+  width: 100%;
+  padding-inline: var(--space-2);
+}
+
+.today {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 var(--space-6);
+  margin-block-end: var(--space-6);
+}
+
+.today h2 {
+  margin-block-start: var(--space-3);
+}
+
+.lines {
+  display: block;
+}
+
+.lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.lines a,
+summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+}
+
+summary {
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .tag.OUT_OF_SERVICE {
   border-style: dashed;
 }
@@ -546,5 +604,21 @@ form + table {
 
   li.offer .button {
     flex-basis: 100%;
+  }
+}
+
+@media print {
+  .site-header,
+  .no-print {
+    display: none;
+  }
+
+  body {
+    background: none;
+  }
+
+  .panel {
+    padding: 0;
+    border: 0;
   }
 }

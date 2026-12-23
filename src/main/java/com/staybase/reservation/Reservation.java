@@ -41,6 +41,8 @@ public class Reservation {
 
     private BigDecimal taxRate;
     private Instant holdExpiresAt;
+    private Instant checkedInAt;
+    private Instant checkedOutAt;
     private Instant cancelledAt;
 
     @Version
@@ -82,6 +84,25 @@ public class Reservation {
         cancelledAt = when;
     }
 
+    /** To another room for the same nights and prices. */
+    void moveTo(Room newRoom) {
+        room = newRoom;
+    }
+
+    void checkIn(Instant when) {
+        status = ReservationStatus.CHECKED_IN;
+        checkedInAt = when;
+    }
+
+    void checkOut(Instant when) {
+        status = ReservationStatus.CHECKED_OUT;
+        checkedOutAt = when;
+    }
+
+    void markNoShow() {
+        status = ReservationStatus.NO_SHOW;
+    }
+
     public Long getId() {
         return id;
     }
@@ -116,6 +137,14 @@ public class Reservation {
 
     public Instant getHoldExpiresAt() {
         return holdExpiresAt;
+    }
+
+    public Instant getCheckedInAt() {
+        return checkedInAt;
+    }
+
+    public Instant getCheckedOutAt() {
+        return checkedOutAt;
     }
 
     public Instant getCancelledAt() {
