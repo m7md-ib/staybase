@@ -42,7 +42,7 @@ a receptionist's account off **[A]**.
 - F10 Guest or receptionist books an available room.
 - F11 Confirmation email with a unique booking number within 1 minute of confirmation.
 - F12 Change dates or room type up to 24 hours before check-in, if available. The price is
-  recalculated; the difference is charged or refunded **[A]**.
+  recalculated; the difference is refunded, or paid online or at the desk before check-out **[A]**.
 - F13 Cancel up to 24 hours before check-in.
 - F14 Receptionist and manager list all reservations, filtered by date, guest name and status.
 - F15 Guest sees only their own reservations.
@@ -79,7 +79,8 @@ a receptionist's account off **[A]**.
 - D7 No check-out while the invoice has an unpaid balance.
 - D8 After check-out the room is Needs Cleaning, and Available only once cleaning is confirmed.
 - D9 **[A]** Online booking: the room price is paid when booking. An unpaid booking holds the
-  room for 15 minutes, then expires. Room service is paid by check-out.
+  room for 15 minutes, then expires. A guest can have at most 3 unpaid bookings. Room service is paid by
+  check-out.
 - D10 **[A]** Desk booking: confirmed immediately; can be paid later, before check-out.
 - D11 **[A]** The 24-hour limit counts back from 2:00 PM on the check-in date. Later
   cancellations and no-shows get no refund.

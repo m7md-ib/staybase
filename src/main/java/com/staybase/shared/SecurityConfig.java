@@ -1,7 +1,10 @@
 package com.staybase.shared;
 
+import com.staybase.account.Role;
 import com.staybase.account.SignedInUser;
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -14,6 +17,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.savedrequest.DefaultSavedRequest;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.SavedRequest;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 @Configuration
@@ -36,7 +42,11 @@ public class SecurityConfig {
                                         "/reset-password/**",
                                         "/css/**",
                                         "/fonts/**",
-                                        "/js/**")
+                                        "/js/**",
+                                        // Signed by the payment provider instead of a login.
+                                        "/webhooks/payment",
+                                        // Exists in the dev profile only.
+                                        "/fake-gateway")
                                 .permitAll()
                                 .requestMatchers("/bookings/**")
                                 .hasRole("GUEST")
@@ -50,8 +60,12 @@ public class SecurityConfig {
                         .failureUrl("/login?error")
                         .successHandler((request, response, authentication) -> {
                             var user = (SignedInUser) authentication.getPrincipal();
+                            String booking = user.getRole() == Role.GUEST ? startedBooking(request, response) : null;
                             response.sendRedirect(
-                                    request.getContextPath() + user.getRole().homePath());
+                                    booking != null
+                                            ? booking
+                                            : request.getContextPath()
+                                                    + user.getRole().homePath());
                         }))
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
                 .sessionManagement(session -> session.sessionConcurrency(
@@ -67,10 +81,21 @@ public class SecurityConfig {
                         response.sendError(HttpStatus.FORBIDDEN.value());
                     }
                 }))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/payment"))
                 .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_POLICY))
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER)))
                 .addFilterBefore(new AccountFormLimitFilter(properties.attemptsPerMinute()), CsrfFilter.class)
                 .build();
+    }
+
+    /** Where a visitor was when asked to log in, if that was booking a room; otherwise null. */
+    private static String startedBooking(HttpServletRequest request, HttpServletResponse response) {
+        SavedRequest saved = new HttpSessionRequestCache().getRequest(request, response);
+        if (!(saved instanceof DefaultSavedRequest page)
+                || !page.getRequestURI().equals(request.getContextPath() + "/bookings/new")) {
+            return null;
+        }
+        return page.getRequestURI() + (page.getQueryString() == null ? "" : "?" + page.getQueryString());
     }
 
     @Bean

@@ -14,16 +14,19 @@ import com.staybase.room.StayPrice;
 import com.staybase.shared.NotFoundException;
 import com.staybase.shared.RuleException;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -39,6 +42,10 @@ public class ReservationService {
 
     private static final int PAGE_SIZE = 50;
     private static final int FURTHEST_YEARS = 2;
+    private static final Duration HOLD = Duration.ofMinutes(15);
+    /** So one account cannot block the hotel without paying. */
+    private static final int MOST_UNPAID_HOLDS = 3;
+
     /** Without 0, O, 1, I and L, which are easily confused on the phone. */
     private static final String NUMBER_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
@@ -52,6 +59,7 @@ public class ReservationService {
     private final PriceService prices;
     private final GuestService guests;
     private final HotelRepository hotels;
+    private final ApplicationEventPublisher events;
 
     ReservationService(
             ReservationRepository reservations,
@@ -60,7 +68,8 @@ public class ReservationService {
             RoomRepository rooms,
             PriceService prices,
             GuestService guests,
-            HotelRepository hotels) {
+            HotelRepository hotels,
+            ApplicationEventPublisher events) {
         this.reservations = reservations;
         this.nights = nights;
         this.emails = emails;
@@ -68,6 +77,7 @@ public class ReservationService {
         this.prices = prices;
         this.guests = guests;
         this.hotels = hotels;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -93,6 +103,21 @@ public class ReservationService {
         return reservation.getBookingNumber();
     }
 
+    /** Booked online: the room is held until it is paid, or the hold ends (D9). */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public String bookOnline(StayForm stay, SignedInUser user) {
+        checkStay(stay);
+        Guest guest = guests.ofUser(user.getId());
+        if (reservations.countUnpaidHolds(guest.getId()) >= MOST_UNPAID_HOLDS) {
+            throw new RuleException("roomId", "booking.unpaid.many");
+        }
+        Room room = lockFreeRoom(stay, 0);
+        var reservation = new Reservation(newNumber(), guest, user.getId(), ReservationStatus.PENDING_PAYMENT);
+        reservation.holdUntil(Instant.now().plus(HOLD));
+        saveStay(reservation, room, stay);
+        return reservation.getBookingNumber();
+    }
+
     /** All nights get today's prices again (F12). */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void change(String number, SignedInUser user, StayForm stay) {
@@ -106,6 +131,7 @@ public class ReservationService {
         nights.delete(reservation.getId());
         saveStay(reservation, room, stay);
         emails.add(reservation.getId(), BookingEmailQueue.Kind.CHANGED);
+        events.publishEvent(new AmountDueChanged(reservation));
     }
 
     /** @return false when it can no longer be cancelled */
@@ -115,10 +141,48 @@ public class ReservationService {
         if (!details(reservation).cancellable(user.getRole() == Role.RECEPTIONIST)) {
             return false;
         }
+        boolean wasConfirmed = reservation.getStatus() == ReservationStatus.CONFIRMED;
         reservation.cancel(Instant.now());
         nights.release(reservation.getId());
-        emails.add(reservation.getId(), BookingEmailQueue.Kind.CANCELLED);
+        if (wasConfirmed) {
+            emails.add(reservation.getId(), BookingEmailQueue.Kind.CANCELLED);
+        }
+        events.publishEvent(new AmountDueChanged(reservation));
         return true;
+    }
+
+    List<Long> endedHolds() {
+        return reservations.findUnpaidSince(Instant.now());
+    }
+
+    /** Checked again under the lock: the payment may have arrived a moment ago. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    void expireHold(Long id) {
+        Reservation reservation = lock(id);
+        if (reservation.getStatus() == ReservationStatus.PENDING_PAYMENT
+                && !reservation.getHoldExpiresAt().isAfter(Instant.now())) {
+            reservation.expire();
+            nights.release(id);
+        }
+    }
+
+    /** For payments: call inside a transaction, before reading what was paid. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Reservation lock(Long id) {
+        return reservations.findAndLock(id).orElseThrow(NotFoundException::new);
+    }
+
+    /** For payments: as above, only for a booking this user may see. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Reservation lock(String number, SignedInUser user) {
+        return visible(reservations.findAndLock(number).orElseThrow(NotFoundException::new), user);
+    }
+
+    /** An online booking was paid in full. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void confirmPaid(Reservation reservation) {
+        reservation.confirm();
+        emails.add(reservation.getId(), BookingEmailQueue.Kind.CONFIRMED);
     }
 
     @Transactional(readOnly = true)
@@ -204,10 +268,6 @@ public class ReservationService {
         return visible(reservations.findByNumber(number).orElseThrow(NotFoundException::new), user);
     }
 
-    private Reservation lock(String number, SignedInUser user) {
-        return visible(reservations.findAndLock(number).orElseThrow(NotFoundException::new), user);
-    }
-
     /** Another guest's booking looks exactly like one that does not exist (F15). */
     private static Reservation visible(Reservation reservation, SignedInUser user) {
         boolean own = user.getId().equals(reservation.getGuest().getUserId());
@@ -217,7 +277,9 @@ public class ReservationService {
         return reservation;
     }
 
-    private BookingDetails details(Reservation reservation) {
+    /** Call inside a transaction. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public BookingDetails details(Reservation reservation) {
         Hotel hotel = hotels.get();
         StayPrice price = StayPrice.of(nights.of(reservation.getId()), reservation.getTaxRate(), hotel.moneyDigits());
         return new BookingDetails(reservation, price, hotel.changeDeadline(reservation.getCheckInDate()));

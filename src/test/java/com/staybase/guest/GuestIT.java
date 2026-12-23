@@ -51,7 +51,14 @@ class GuestIT {
     void noGuests() {
         String database = jdbc.sql("SELECT DATABASE()").query(String.class).single();
         assertThat(database).as("these tests delete all guests").endsWith("_test");
-        for (String table : new String[] {"booking_email", "reservation_night", "reservation", "guest"}) {
+        for (String table : new String[] {
+            "booking_email",
+            "payment WHERE refunds_payment_id IS NOT NULL",
+            "payment",
+            "reservation_night",
+            "reservation",
+            "guest"
+        }) {
             jdbc.sql("DELETE FROM " + table).update();
         }
     }

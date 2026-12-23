@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{book.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{book.title}">Book a room</h1>
+  <form th:replace="~{bookings/parts :: stay(@{/bookings/new})}"></form>
+  <p role="status" th:if="${offers != null and offers.isEmpty()}" th:text="#{stay.none}">No free rooms</p>
+  <th:block th:if="${offers != null and !offers.isEmpty()}">
+    <p class="hint" th:text="#{book.hold}">Held for 15 minutes</p>
+    <form th:replace="~{bookings/parts :: choose(@{/bookings/new}, false, #{book.pay})}"></form>
+  </th:block>
+</section>
+</body>
+</html>

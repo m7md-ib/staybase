@@ -1,6 +1,7 @@
 package com.staybase.reservation;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,16 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM Reservation r WHERE r.bookingNumber = :number")
     Optional<Reservation> findAndLock(String number);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Reservation r WHERE r.id = :id")
+    Optional<Reservation> findAndLock(Long id);
+
+    @Query("SELECT r.id FROM Reservation r WHERE r.status = PENDING_PAYMENT AND r.holdExpiresAt <= :now")
+    List<Long> findUnpaidSince(Instant now);
+
+    @Query("SELECT COUNT(r) FROM Reservation r WHERE r.guest.id = :guestId AND r.status = PENDING_PAYMENT")
+    long countUnpaidHolds(Long guestId);
 
     @Query("""
             SELECT r FROM Reservation r JOIN FETCH r.guest g JOIN FETCH r.room m JOIN FETCH m.roomType

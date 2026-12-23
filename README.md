@@ -4,8 +4,12 @@ Hotel management system: Java 21, Spring Boot, Thymeleaf, MySQL 8.4.
 Requirements: [docs/product/prd.md](docs/product/prd.md). Plan: [docs/plan.md](docs/plan.md).
 
 University project. **Working now:** accounts with three roles, rooms, seasonal prices, the reception room
-board, guest records, and booking at the desk with change, cancellation and emails, in Arabic and English.
-**Next:** online booking and payment, check-in and check-out. See the plan for the rest.
+board, guest records, booking online and at the desk, change, cancellation, refunds and emails, in Arabic and
+English. **Next:** check-in, check-out and invoice. See the plan for the rest.
+
+Online payment is a simulation: the `dev` profile has a test payment page with test cards, and no real card
+or money is used. Without `dev`, guests can search, but book through reception, until a provider is added
+behind `PaymentGateway`.
 
 ## Run on Windows
 1. Install JDK 21 and MySQL 8.4, and finish MySQL setup with MySQL Configurator.

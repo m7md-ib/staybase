@@ -1,5 +1,7 @@
 staybase:
   booking-email-interval: 1h
+  hold-check-interval: 1h
+  refund-interval: 1h
   id-numbers:
     key-file: target/test-id-numbers.key
   attempts-per-minute: 100000

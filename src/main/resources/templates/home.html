@@ -12,7 +12,6 @@
       <div><dt th:text="#{home.location}">Address</dt><dd><bdi th:text="${hotel.location}">Address</bdi></dd></div>
     </dl>
     <p class="actions"><a class="button" th:href="@{/search}" th:text="#{search.title}">Find a room</a></p>
-    <p class="note" th:text="#{home.soon}">Soon</p>
   </th:block>
   <th:block th:if="${hotel == null}">
     <h1>StayBase</h1>

@@ -3,8 +3,8 @@
 > Single source of truth for progress across sessions. Read first, update at every change.
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
-- **Current stage:** 4 Build, M5 in progress
-- **Next step:** Build M5 on `feat/payment`: online booking, fake gateway, holds, refunds, desk payments
+- **Current stage:** 4 Build, M5 ready for review
+- **Next step:** User reviews M5; after approval merge `feat/payment` into main and start M6
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -13,7 +13,7 @@
 | G1 Discover (PRD, scope) | approved | 2026-12-22 | docs/product/prd.md |
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
-| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: in progress |
+| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: ready for review |
 | G5 Verify | pending | | |
 | G6 Production deploy approval | pending | | |
 
@@ -31,7 +31,11 @@
   Food_type as primary key; QR_code in Payment; no roles, invoice, seasonal rates or ID number
 - A room can go out of service with upcoming bookings: the manager gets their number and reception sees a
   warning on each booking. A capacity below that of an upcoming booking is refused
-- For M6: check-in must lock the room row (`RoomRepository.findAndLock`)
+- A change that raises the price applies at once; the guest pays the difference online or at the desk before
+  check-out. So a guest can add nights without paying for them first
+- A real payment provider needs its host in the `form-action` content policy
+- The external front-end review prompt is in `frontend-review/` (local only, not committed)
+- For M6: check-out must refuse a balance (`PaymentService.ledger`). Check-in must lock the room row (`RoomRepository.findAndLock`)
   and refuse any room that is not Available
 - No screen for hotel details yet (name, currency, tax): a hotel without sample data needs one SQL row. Decide by M9
 - Permanent JDK 21 and MySQL 8.4.9 install still waits on the Windows prompt. M1 was verified with temporary portable copies

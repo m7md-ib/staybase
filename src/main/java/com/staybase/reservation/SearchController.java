@@ -1,6 +1,7 @@
 package com.staybase.reservation;
 
 import com.staybase.hotel.HotelRepository;
+import com.staybase.payment.PaymentService;
 import com.staybase.shared.RuleException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class SearchController {
 
     private final ReservationService reservations;
+    private final PaymentService payments;
     private final HotelRepository hotels;
 
-    public SearchController(ReservationService reservations, HotelRepository hotels) {
+    public SearchController(ReservationService reservations, PaymentService payments, HotelRepository hotels) {
+        this.payments = payments;
         this.reservations = reservations;
         this.hotels = hotels;
     }
@@ -35,6 +38,7 @@ public class SearchController {
                 errors.rejectValue(refused.field(), refused.messageKey());
             }
         }
+        model.addAttribute("canBook", payments.onlineAvailable());
         model.addAttribute("hotel", hotels.get());
         return "search";
     }

@@ -6,6 +6,12 @@
   <p class="message good" role="status" th:if="${param.booked}" th:text="#{booking.booked}">Booked</p>
   <p class="message good" role="status" th:if="${param.changed}" th:text="#{booking.changed}">Changed</p>
   <p class="message good" role="status" th:if="${param.cancelled}" th:text="#{booking.cancelled}">Cancelled</p>
+  <p class="message good" role="status" th:if="${param.recorded}" th:text="#{payment.recorded}">Recorded</p>
+  <p class="message good" role="status" th:if="${param.refunded}" th:text="#{payment.refund.recorded}">Refund recorded</p>
+  <p class="message good" role="status" th:if="${param.paid != null and ledger.payable and ledger.balance.signum() == 0}" th:text="#{payment.received}">Paid</p>
+  <p class="message" role="status" th:if="${param.paid != null and ledger.balance.signum() > 0}" th:text="#{payment.waiting}">Waiting</p>
+  <p class="message bad" role="alert" th:if="${param.declined}" th:text="#{payment.declined}">Declined</p>
+  <p class="message bad" role="alert" th:if="${booking.reservation.status.name() == 'EXPIRED'}" th:text="#{booking.expired}">Expired</p>
   <p class="message bad" role="alert" th:if="${param.late}" th:text="#{booking.cancel.late}">Too late</p>
   <p class="message bad" role="alert" th:if="${base != '/bookings' and booking.reservation.status.name() == 'CONFIRMED' and booking.reservation.room.status.name() == 'OUT_OF_SERVICE'}"
      th:text="#{booking.room.out}">Room out of service</p>
@@ -20,8 +26,41 @@
       <bdi dir="ltr" class="small" th:text="${r.guest.phone}">Phone</bdi></dd></div>
   </dl>
   <table th:replace="~{bookings/parts :: price(${booking.price}, false)}"></table>
-  <th:block th:if="${booking.reservation.status.name() == 'CONFIRMED'}">
-    <p th:text="${booking.beforeDeadline()} ? #{booking.deadline(${#temporals.format(booking.changeDeadline, 'd MMM yyyy HH:mm', #locale)})} : #{booking.deadline.passed}">Deadline</p>
+
+  <h2 th:text="#{payment.title}">Payment</h2>
+  <dl class="facts">
+    <div><dt th:text="#{payment.charged}">Paid</dt><dd><bdi dir="ltr" th:text="${hotel.money(ledger.charged)}">0.00</bdi></dd></div>
+    <div th:if="${ledger.refunded.signum() > 0}"><dt th:text="#{payment.refunded}">Refunded</dt><dd><bdi dir="ltr" th:text="${hotel.money(ledger.refunded)}">0.00</bdi></dd></div>
+    <div><dt th:text="#{payment.balance}">Balance</dt><dd th:class="${ledger.balance.signum() > 0} ? 'status PENDING_PAYMENT'"><bdi dir="ltr" th:text="${hotel.money(ledger.balance)}">0.00</bdi></dd></div>
+  </dl>
+  <p th:if="${booking.reservation.status.name() == 'PENDING_PAYMENT'}"
+     th:text="#{payment.hold(${#temporals.format(booking.holdEnd, 'HH:mm', #locale)})}">Held until</p>
+  <form class="narrow" th:if="${canPayOnline and ledger.balance.signum() > 0}"
+        th:action="@{/bookings/{n}/pay(n=${booking.reservation.bookingNumber})}" method="post">
+    <button class="primary" th:text="#{payment.online(${hotel.money(ledger.balance)})}">Pay online</button>
+  </form>
+  <p class="actions" th:if="${base == '/desk/bookings' and ledger.balance.signum() > 0 and booking.reservation.status.name() != 'PENDING_PAYMENT'}">
+    <a class="button" th:href="@{/desk/bookings/{n}/pay(n=${booking.reservation.bookingNumber})}" th:text="#{payment.desk}">Record payment</a>
+  </p>
+  <form class="narrow" th:if="${base == '/desk/bookings' and ledger.excess.signum() > 0}"
+        th:action="@{/desk/bookings/{n}/refund(n=${booking.reservation.bookingNumber})}" method="post">
+    <p class="message bad" role="alert" th:text="#{payment.refund.due(${hotel.money(ledger.excess)})}">Give back</p>
+    <button class="primary" th:text="#{payment.refund.done}">Money returned</button>
+  </form>
+  <p th:if="${base == '/bookings' and ledger.excess.signum() > 0}" th:text="#{payment.refund.collect(${hotel.money(ledger.excess)})}">Collect</p>
+  <table th:unless="${ledger.payments.isEmpty()}">
+    <thead><tr><th scope="col" th:text="#{payment.date}">Date</th><th scope="col" th:text="#{payment.kind}">Kind</th>
+      <th scope="col" th:text="#{room.status}">Status</th><th scope="col" class="amount" th:text="#{payment.amount}">Amount</th></tr></thead>
+    <tbody><tr th:each="payment : ${ledger.payments}">
+      <td><bdi th:text="${#temporals.format(payment.createdAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul</bdi></td>
+      <td><span th:text="#{'payment.kind.' + ${payment.kind}}">Payment</span> · <span th:text="#{'payment.method.' + ${payment.method}}">Card</span>
+        <bdi dir="ltr" th:if="${payment.cardLast4}" th:text="${'•••• ' + payment.cardLast4}">4242</bdi></td>
+      <td><span th:class="'status ' + ${payment.status}" th:text="#{'payment.status.' + ${payment.kind} + '.' + ${payment.status}}">Done</span></td>
+      <td class="amount"><bdi dir="ltr" th:text="${hotel.money(payment.amount)}">132.00</bdi></td>
+    </tr></tbody>
+  </table>
+  <th:block th:if="${booking.reservation.status.name() == 'CONFIRMED' or canCancel}">
+    <p th:if="${booking.reservation.status.name() == 'CONFIRMED'}" th:text="${booking.beforeDeadline()} ? #{booking.deadline(${#temporals.format(booking.changeDeadline, 'd MMM yyyy HH:mm', #locale)})} : #{booking.deadline.passed}">Deadline</p>
     <p class="actions">
       <a class="button" th:if="${canChange}" th:href="@{${base + '/' + booking.reservation.bookingNumber + '/change'}}" th:text="#{booking.change}">Change</a>
       <a th:if="${canCancel}" th:href="@{${base + '/' + booking.reservation.bookingNumber + '/cancel'}}" th:text="#{booking.cancel}">Cancel</a>

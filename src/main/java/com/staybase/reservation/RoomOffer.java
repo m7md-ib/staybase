@@ -13,7 +13,7 @@ public record RoomOffer(Room room, StayPrice price, int rooms) {
     private record Same(Long typeId, int capacity, BigDecimal total) {}
 
     /** Guests choose a kind of room, not a room number: equal rooms become one offer. */
-    static List<RoomOffer> grouped(List<RoomOffer> offers) {
+    public static List<RoomOffer> grouped(List<RoomOffer> offers) {
         Map<Same, RoomOffer> groups = new LinkedHashMap<>();
         for (RoomOffer offer : offers) {
             var same = new Same(offer.room.getRoomType().getId(), offer.room.getCapacity(), offer.price.total());

@@ -326,6 +326,7 @@ td {
 }
 
 .status.CONFIRMED,
+.status.SUCCEEDED,
 .status.CHECKED_IN,
 .status.AVAILABLE,
 .tag.AVAILABLE .state {
@@ -333,6 +334,7 @@ td {
 }
 
 .status.PENDING_PAYMENT,
+.status.PENDING,
 .status.NEEDS_CLEANING,
 .tag.NEEDS_CLEANING .state {
   color: var(--color-warning);
@@ -340,6 +342,7 @@ td {
 
 .status.CANCELLED,
 .status.EXPIRED,
+.status.FAILED,
 .status.NO_SHOW,
 .status.OUT_OF_SERVICE,
 .tag.OUT_OF_SERVICE .state {
@@ -424,6 +427,23 @@ label.offer:has(:checked) {
   flex: 1;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+li.offer {
+  flex-wrap: wrap;
+}
+
+li.offer .offer-text {
+  flex-basis: 240px;
+}
+
+li.offer .button {
+  flex: 0 1 auto;
+  justify-content: center;
+}
+
+form + table {
+  margin-block-start: var(--space-5);
 }
 
 .offer-text > :first-child {
@@ -522,5 +542,9 @@ label.offer:has(:checked) {
 
   .stay-form button {
     margin-block-start: 0;
+  }
+
+  li.offer .button {
+    flex-basis: 100%;
   }
 }

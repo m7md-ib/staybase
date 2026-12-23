@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{fake.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{fake.title}">Test payment</h1>
+  <p class="note" th:text="#{fake.note}">Not a real payment</p>
+  <p><span th:text="#{payment.amount}">Amount</span>: <b><bdi dir="ltr" th:text="${order.amount.toPlainString() + ' ' + order.currency}">132.00 USD</bdi></b></p>
+  <form class="narrow" th:action="@{/fake-gateway}" method="post">
+    <input type="hidden" name="reference" th:value="${order.reference}">
+    <input type="hidden" name="amount" th:value="${order.amount.toPlainString()}">
+    <input type="hidden" name="currency" th:value="${order.currency}">
+    <input type="hidden" name="returnPath" th:value="${order.returnPath}">
+    <input type="hidden" name="signature" th:value="${signature}">
+    <p><button class="primary" name="card" value="4242" th:text="#{fake.good}">Pay</button></p>
+    <p><button class="secondary" name="card" value="0002" th:text="#{fake.bad}">Declined</button></p>
+  </form>
+  <p><a th:href="@{${order.returnPath}}" th:text="#{fake.back}">Back</a></p>
+</section>
+</body>
+</html>

@@ -7,12 +7,15 @@
   <th:block th:if="${offers != null}">
     <h2 th:text="#{search.result}">Free rooms</h2>
     <p role="status" th:if="${offers.isEmpty()}" th:text="#{stay.none}">No free rooms</p>
-    <ul class="offers" th:unless="${offers.isEmpty()}">
+    <ul class="offers" th:object="${form}" th:unless="${offers.isEmpty()}">
       <li class="offer" th:each="offer : ${offers}">
         <span th:replace="~{bookings/parts :: offer(${offer}, false)}">Room</span>
+        <a class="button" th:if="${canBook and (signedIn == null or signedIn.role.name() == 'GUEST')}"
+           th:href="@{/bookings/new(checkIn=*{checkIn},checkOut=*{checkOut},guests=*{guests},roomId=${offer.room.id})}"
+           th:text="#{search.book}">Book</a>
       </li>
     </ul>
-    <p class="note" th:unless="${offers.isEmpty()}" th:text="#{search.how}">Contact reception to book</p>
+    <p class="note" th:unless="${canBook or offers.isEmpty()}" th:text="#{search.how}">Contact reception to book</p>
   </th:block>
 </section>
 </body>

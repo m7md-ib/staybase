@@ -39,6 +39,11 @@ public class GuestService {
         return guests.findById(id).orElseThrow(NotFoundException::new);
     }
 
+    @Transactional(readOnly = true)
+    public Guest ofUser(Long userId) {
+        return guests.findByUserId(userId).orElseThrow(NotFoundException::new);
+    }
+
     /** Only the end of the number, enough to recognise the document. Null when none is stored. */
     public String idNumberEnding(Guest guest) {
         if (guest.getIdNumberCipher() == null) {

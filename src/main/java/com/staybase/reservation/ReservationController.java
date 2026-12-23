@@ -3,6 +3,7 @@ package com.staybase.reservation;
 import com.staybase.account.Role;
 import com.staybase.account.SignedInUser;
 import com.staybase.hotel.HotelRepository;
+import com.staybase.payment.PaymentService;
 import com.staybase.shared.Choice;
 import com.staybase.shared.RuleException;
 import jakarta.validation.Valid;
@@ -35,10 +36,13 @@ public class ReservationController {
     private static final String MANAGER = "/manage/bookings";
 
     private final ReservationService reservations;
+    private final PaymentService payments;
     private final HotelRepository hotels;
     private final MessageSource messages;
 
-    public ReservationController(ReservationService reservations, HotelRepository hotels, MessageSource messages) {
+    public ReservationController(
+            ReservationService reservations, PaymentService payments, HotelRepository hotels, MessageSource messages) {
+        this.payments = payments;
         this.reservations = reservations;
         this.hotels = hotels;
         this.messages = messages;
@@ -171,6 +175,8 @@ public class ReservationController {
         BookingDetails booking = reservations.details(number, user);
         boolean reception = user.getRole() == Role.RECEPTIONIST;
         model.addAttribute("booking", booking);
+        model.addAttribute("ledger", payments.ledger(number, user));
+        model.addAttribute("canPayOnline", user.getRole() == Role.GUEST && payments.onlineAvailable());
         model.addAttribute("canChange", user.getRole() != Role.MANAGER && booking.changeable());
         model.addAttribute("canCancel", user.getRole() != Role.MANAGER && booking.cancellable(reception));
         model.addAttribute("hotel", hotels.get());

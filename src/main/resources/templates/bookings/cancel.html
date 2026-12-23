@@ -15,7 +15,8 @@
   </dl>
   <p class="message bad" role="alert" th:unless="${canCancel}" th:text="#{booking.cancel.late}">Too late</p>
   <th:block th:if="${canCancel}">
-    <p th:text="${booking.beforeDeadline()} ? #{booking.cancel.warn} : #{booking.cancel.warn.late}">Cannot be undone</p>
+    <p th:if="${ledger.charged.signum() > 0 and booking.beforeDeadline()}" th:text="#{payment.cancel.refund}">Refunded</p>
+    <p th:text="${booking.reservation.status.name() == 'PENDING_PAYMENT' or booking.beforeDeadline()} ? #{booking.cancel.warn} : #{booking.cancel.warn.late}">Cannot be undone</p>
     <form class="narrow" th:action="@{${base + '/' + booking.reservation.bookingNumber + '/cancel'}}" method="post">
       <button class="danger" th:text="#{booking.cancel.confirm}">Cancel booking</button>
     </form>

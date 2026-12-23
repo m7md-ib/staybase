@@ -39,6 +39,8 @@ staybase:
   id-numbers:
     key: ${STAYBASE_ID_KEY:}
   booking-email-interval: 20s
+  hold-check-interval: 1m
+  refund-interval: 20s
   base-url: ${STAYBASE_BASE_URL:http://localhost:8080}
   attempts-per-minute: 20
   mail:

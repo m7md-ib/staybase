@@ -40,6 +40,7 @@ public class Reservation {
     private ReservationStatus status;
 
     private BigDecimal taxRate;
+    private Instant holdExpiresAt;
     private Instant cancelledAt;
 
     @Version
@@ -60,6 +61,20 @@ public class Reservation {
         checkOutDate = checkOut;
         guestCount = guests;
         taxRate = newTaxRate;
+    }
+
+    /** Keeps the room for an online booking until it is paid. */
+    void holdUntil(Instant end) {
+        holdExpiresAt = end;
+    }
+
+    void confirm() {
+        status = ReservationStatus.CONFIRMED;
+        holdExpiresAt = null;
+    }
+
+    void expire() {
+        status = ReservationStatus.EXPIRED;
     }
 
     void cancel(Instant when) {
@@ -97,6 +112,14 @@ public class Reservation {
 
     public ReservationStatus getStatus() {
         return status;
+    }
+
+    public Instant getHoldExpiresAt() {
+        return holdExpiresAt;
+    }
+
+    public Instant getCancelledAt() {
+        return cancelledAt;
     }
 
     public BigDecimal getTaxRate() {
