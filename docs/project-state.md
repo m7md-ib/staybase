@@ -3,8 +3,8 @@
 > Single source of truth for progress across sessions. Read first, update at every change.
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
-- **Current stage:** 5 Verify, M9 ready for review
-- **Next step:** After M9 is approved, merge `feat/handover`. Then only the untested rows in `docs/quality/results.md` remain
+- **Current stage:** 5 Verify, all nine milestones approved
+- **Next step:** Only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -13,8 +13,8 @@
 | G1 Discover (PRD, scope) | approved | 2026-12-22 | docs/product/prd.md |
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
-| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: approved 2026-12-24; M9: ready for review |
-| G5 Verify | ready for review | 2026-12-24 | docs/quality/results.md, docs/security/review.md |
+| G4 Build milestones | approved | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: approved 2026-12-24; M9: approved 2026-12-24 |
+| G5 Verify | approved | 2026-12-24 | docs/quality/results.md, docs/security/review.md |
 | G6 Production deploy approval | pending | | |
 
 ## Key decisions
