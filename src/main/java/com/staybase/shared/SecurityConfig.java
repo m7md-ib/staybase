@@ -25,20 +25,27 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http, StayBaseProperties properties, SessionRegistry sessionRegistry) throws Exception {
-        return http.authorizeHttpRequests(requests -> requests.dispatcherTypeMatchers(
-                                DispatcherType.ERROR, DispatcherType.FORWARD)
-                        .permitAll()
-                        .requestMatchers(
-                                "/", "/register", "/login", "/reset-password/**", "/css/**", "/fonts/**", "/js/**")
-                        .permitAll()
-                        .requestMatchers("/bookings/**")
-                        .hasRole("GUEST")
-                        .requestMatchers("/desk/**")
-                        .hasRole("RECEPTIONIST")
-                        .requestMatchers("/manage/**")
-                        .hasRole("MANAGER")
-                        .anyRequest()
-                        .authenticated())
+        return http.authorizeHttpRequests(
+                        requests -> requests.dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD)
+                                .permitAll()
+                                .requestMatchers(
+                                        "/",
+                                        "/search",
+                                        "/register",
+                                        "/login",
+                                        "/reset-password/**",
+                                        "/css/**",
+                                        "/fonts/**",
+                                        "/js/**")
+                                .permitAll()
+                                .requestMatchers("/bookings/**")
+                                .hasRole("GUEST")
+                                .requestMatchers("/desk/**")
+                                .hasRole("RECEPTIONIST")
+                                .requestMatchers("/manage/**")
+                                .hasRole("MANAGER")
+                                .anyRequest()
+                                .authenticated())
                 .formLogin(form -> form.loginPage("/login")
                         .failureUrl("/login?error")
                         .successHandler((request, response, authentication) -> {

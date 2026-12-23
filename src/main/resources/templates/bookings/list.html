@@ -1,9 +1,40 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{bookings.title}, ~{::section})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${base == '/bookings'} ? #{nav.home.GUEST} : #{bookings.all}, ~{::section})}">
 <body>
-<section class="panel ">
-  <h1 th:text="#{bookings.title}">My bookings</h1>
-  <p th:text="#{bookings.empty}">No bookings</p>
+<section class="panel">
+  <h1 th:text="${base == '/bookings'} ? #{nav.home.GUEST} : #{bookings.all}">Bookings</h1>
+  <form class="filters" th:if="${statuses != null}" th:action="@{${base}}" method="get">
+    <div><label for="text" th:text="#{bookings.filter.text}">Name</label><input id="text" name="text" th:value="${text}"></div>
+    <div><label for="from" th:text="#{bookings.filter.from}">From</label><input id="from" name="from" type="date" th:value="${from}"></div>
+    <div><label for="to" th:text="#{bookings.filter.to}">To</label><input id="to" name="to" type="date" th:value="${to}"></div>
+    <div><label for="status" th:text="#{room.status}">Status</label>
+      <select id="status" name="status">
+        <option value="" th:text="#{bookings.filter.any}">Any</option>
+        <option th:each="option : ${statuses}" th:value="${option.id}" th:selected="${option.id == status}" th:text="${option.text}">Confirmed</option>
+      </select></div>
+    <button class="secondary" th:text="#{bookings.filter.apply}">Filter</button>
+  </form>
+  <p th:if="${bookings.isEmpty()}" th:text="${statuses == null} ? #{bookings.empty} : #{bookings.none}">No bookings</p>
+  <table th:unless="${bookings.isEmpty()}">
+    <thead><tr>
+      <th scope="col" th:text="#{booking.number}">Number</th>
+      <th scope="col" th:if="${statuses != null}" th:text="#{booking.guest}">Guest</th>
+      <th scope="col" th:text="#{booking.stay}">Stay</th><th scope="col" th:text="#{check.room}">Room</th>
+      <th scope="col" th:text="#{room.status}">Status</th>
+    </tr></thead>
+    <tbody><tr th:each="booking : ${bookings}">
+      <td><a th:href="@{${base + '/' + booking.bookingNumber}}"><bdi dir="ltr" th:text="${booking.bookingNumber}">ABC</bdi></a></td>
+      <td th:if="${statuses != null}"><bdi th:text="${booking.guest.fullName}">Guest</bdi></td>
+      <td><bdi th:text="${#temporals.format(booking.checkInDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <span th:text="#{season.to}">to</span> <bdi th:text="${#temporals.format(booking.checkOutDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi></td>
+      <td><bdi th:text="${booking.room.roomType.name(#locale)}">Double</bdi>
+        <bdi dir="ltr" th:if="${statuses != null}" th:text="${booking.room.roomNumber}">101</bdi></td>
+      <td><span th:class="'status ' + ${booking.status}" th:text="#{'booking.status.' + ${booking.status}}">Confirmed</span></td>
+    </tr></tbody>
+  </table>
+  <p class="actions" th:if="${statuses != null and (page > 0 or more)}">
+    <a th:if="${page > 0}" th:href="@{${base}(text=${text},from=${from},to=${to},status=${status},page=${page - 1})}" th:text="#{bookings.newer}">Previous</a>
+    <a th:if="${more}" th:href="@{${base}(text=${text},from=${from},to=${to},status=${status},page=${page + 1})}" th:text="#{bookings.older}">Next</a>
+  </p>
 </section>
 </body>
 </html>

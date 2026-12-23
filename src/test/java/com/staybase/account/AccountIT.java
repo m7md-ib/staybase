@@ -64,7 +64,9 @@ class AccountIT {
     void emptyAccounts() {
         String database = jdbc.sql("SELECT DATABASE()").query(String.class).single();
         assertThat(database).as("these tests delete all accounts").endsWith("_test");
-        for (String table : new String[] {"password_reset_token", "employee", "guest", "app_user"}) {
+        for (String table : new String[] {
+            "booking_email", "reservation_night", "reservation", "password_reset_token", "employee", "guest", "app_user"
+        }) {
             jdbc.sql("DELETE FROM " + table).update();
         }
     }

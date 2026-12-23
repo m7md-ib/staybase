@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+<!-- Wrap a field in th:with="optional=true" when it may stay empty. -->
 <!-- One labelled input with its hint and error. "name" is always a constant from our own templates. -->
 <div th:fragment="input(name, label, type, autocomplete, hint)" class="field">
   <label th:for="${name}" th:text="${label}">Label</label>
-  <input th:field="*{__${name}__}" th:type="${type}" th:autocomplete="${autocomplete}" required
+  <input th:field="*{__${name}__}" th:type="${type}" th:autocomplete="${autocomplete}" th:required="${optional != true}"
          th:dir="${type == 'email' or type == 'tel' or type == 'number'} ? 'ltr'"
          th:step="${type == 'number'} ? 'any'"
          th:aria-invalid="${#fields.hasErrors('__${name}__')} ? 'true'"
@@ -15,7 +16,7 @@
 <!-- "options" is a list of Choice. Starts empty, so nothing is chosen by accident. -->
 <div th:fragment="select(name, label, options)" class="field">
   <label th:for="${name}" th:text="${label}">Label</label>
-  <select th:field="*{__${name}__}" required
+  <select th:field="*{__${name}__}" th:required="${optional != true}"
           th:aria-invalid="${#fields.hasErrors('__${name}__')} ? 'true'"
           th:aria-describedby="${name + '-error'}">
     <option value="" th:text="#{form.choose}">Choose</option>

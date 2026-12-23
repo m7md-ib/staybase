@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{guests.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{guests.title}">Guests</h1>
+  <p><a class="button" th:href="@{/desk/guests/new}" th:text="#{guest.add}">Add guest</a></p>
+  <form class="filters" th:action="@{/desk/guests}" method="get">
+    <div><label for="text" th:text="#{guests.search}">Name, phone or email</label><input id="text" name="text" th:value="${text}"></div>
+    <button class="secondary" th:text="#{guests.search.submit}">Search</button>
+  </form>
+  <p th:if="${guests.isEmpty()}" th:text="#{guests.none}">No guests</p>
+  <table th:unless="${guests.isEmpty()}">
+    <thead><tr>
+      <th scope="col" th:text="#{form.name}">Name</th><th scope="col" th:text="#{staff.contact}">Contact</th>
+      <th scope="col"><span class="visually-hidden" th:text="#{book.title}">Book</span></th>
+    </tr></thead>
+    <tbody><tr th:each="guest : ${guests}">
+      <td><a th:href="@{/desk/guests/{id}(id=${guest.id})}"><bdi th:text="${guest.fullName}">Name</bdi></a></td>
+      <td><bdi dir="ltr" th:text="${guest.phone}">Phone</bdi><br><bdi dir="ltr" th:text="${guest.email}">Email</bdi></td>
+      <td><a th:href="@{/desk/guests/{id}/book(id=${guest.id})}" th:text="#{book.title}"
+             th:aria-label="#{book.title} + ' ' + ${guest.fullName}">Book</a></td>
+    </tr></tbody>
+  </table>
+</section>
+</body>
+</html>

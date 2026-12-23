@@ -230,6 +230,21 @@ button.primary,
   text-decoration: none;
 }
 
+button.secondary {
+  padding-inline: var(--space-5);
+  border: 1px solid var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+button.danger {
+  width: 100%;
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
 button.link {
   padding: 0;
   background: none;
@@ -310,16 +325,22 @@ td {
   font-weight: 600;
 }
 
+.status.CONFIRMED,
+.status.CHECKED_IN,
 .status.AVAILABLE,
 .tag.AVAILABLE .state {
   color: var(--color-success);
 }
 
+.status.PENDING_PAYMENT,
 .status.NEEDS_CLEANING,
 .tag.NEEDS_CLEANING .state {
   color: var(--color-warning);
 }
 
+.status.CANCELLED,
+.status.EXPIRED,
+.status.NO_SHOW,
 .status.OUT_OF_SERVICE,
 .tag.OUT_OF_SERVICE .state {
   color: var(--color-text-muted);
@@ -336,6 +357,84 @@ td {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-5);
+}
+
+.stay-form,
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  align-items: end;
+  gap: var(--space-3) var(--space-4);
+  margin-block: var(--space-4) var(--space-5);
+}
+
+/* Errors differ in height, so these fields line up at the top. */
+.stay-form {
+  align-items: start;
+}
+
+.stay-form .field {
+  margin: 0;
+}
+
+.stay-form button {
+  margin-block-start: calc(1.65em + var(--space-1));
+}
+
+.offers {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+.offers legend {
+  padding: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.offer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  font-weight: 400;
+}
+
+label.offer {
+  cursor: pointer;
+}
+
+label.offer:has(:checked) {
+  background: var(--color-bg);
+}
+
+.offer input {
+  flex: none;
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--color-primary);
+}
+
+.offer-text {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.offer-text > :first-child {
+  flex: none;
+}
+
+.offer small,
+.small {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 400;
 }
 
 /* The key rack: each room is a key tag hanging from its ring. */
@@ -419,5 +518,9 @@ td {
 
   .cell-label {
     display: inline;
+  }
+
+  .stay-form button {
+    margin-block-start: 0;
   }
 }

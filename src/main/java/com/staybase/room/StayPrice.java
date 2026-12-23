@@ -25,6 +25,11 @@ public record StayPrice(List<Night> nights, BigDecimal subtotal, BigDecimal tax,
         List<Night> nights = checkIn.datesUntil(checkOut)
                 .map(date -> night(date, pricePerNight, seasons, moneyDigits))
                 .toList();
+        return of(nights, taxRate, moneyDigits);
+    }
+
+    /** For nights whose prices are already fixed, such as those of a booking. */
+    public static StayPrice of(List<Night> nights, BigDecimal taxRate, int moneyDigits) {
         BigDecimal subtotal = nights.stream().map(Night::price).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal tax = subtotal.multiply(taxRate).setScale(moneyDigits, RoundingMode.HALF_UP);
         return new StayPrice(nights, subtotal, tax, subtotal.add(tax));

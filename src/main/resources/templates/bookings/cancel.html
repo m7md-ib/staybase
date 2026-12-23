@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{booking.cancel}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{booking.cancel}">Cancel booking</h1>
+  <dl class="facts" th:with="r=${booking.reservation}">
+    <div><dt th:text="#{booking.status}">Status</dt><dd th:class="'status ' + ${r.status}" th:text="#{'booking.status.' + ${r.status}}">Confirmed</dd></div>
+    <div><dt th:text="#{stay.checkin}">Check-in</dt><dd><bdi th:text="${#temporals.format(r.checkInDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <bdi dir="ltr" th:text="${hotel.checkInTime}">14:00</bdi></dd></div>
+    <div><dt th:text="#{stay.checkout}">Check-out</dt><dd><bdi th:text="${#temporals.format(r.checkOutDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <bdi dir="ltr" th:text="${hotel.checkOutTime}">12:00</bdi></dd></div>
+    <div><dt th:text="#{check.room}">Room</dt><dd><bdi th:text="${r.room.roomType.name(#locale)}">Double</bdi>
+      <bdi dir="ltr" th:unless="${base == '/bookings'}" th:text="${r.room.roomNumber}">101</bdi></dd></div>
+    <div><dt th:text="#{room.capacity}">Guests</dt><dd th:text="${r.guestCount}">2</dd></div>
+    <div th:unless="${base == '/bookings'}"><dt th:text="#{booking.guest}">Guest</dt><dd><bdi th:text="${r.guest.fullName}">Name</bdi><br>
+      <bdi dir="ltr" class="small" th:text="${r.guest.phone}">Phone</bdi></dd></div>
+  </dl>
+  <p class="message bad" role="alert" th:unless="${canCancel}" th:text="#{booking.cancel.late}">Too late</p>
+  <th:block th:if="${canCancel}">
+    <p th:text="${booking.beforeDeadline()} ? #{booking.cancel.warn} : #{booking.cancel.warn.late}">Cannot be undone</p>
+    <form class="narrow" th:action="@{${base + '/' + booking.reservation.bookingNumber + '/cancel'}}" method="post">
+      <button class="danger" th:text="#{booking.cancel.confirm}">Cancel booking</button>
+    </form>
+  </th:block>
+  <p><a th:href="@{${base + '/' + booking.reservation.bookingNumber}}" th:text="#{booking.keep}">Keep booking</a></p>
+</section>
+</body>
+</html>

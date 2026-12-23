@@ -6,6 +6,7 @@ import com.staybase.shared.RuleException;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Rooms and their types (F7, F8). Nothing is deleted, because bookings keep referring to it. */
@@ -61,7 +62,7 @@ public class RoomService {
     }
 
     /** @param id null to add a room, which starts as available */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void saveRoom(Long id, RoomForm form) {
         if (form.getPricePerNight().stripTrailingZeros().scale() > hotels.get().moneyDigits()) {
             throw new RuleException("pricePerNight", "room.price.digits");
@@ -70,13 +71,22 @@ public class RoomService {
             throw new RuleException("roomNumber", "room.number.taken");
         }
         RoomType type = type(form.getRoomTypeId());
-        Room room = id == null ? new Room() : room(id);
+        Room room = id == null ? new Room() : rooms.findAndLock(id).orElseThrow(NotFoundException::new);
+        if (id != null && rooms.largestPartyFrom(id, hotels.get().today()) > form.getCapacity()) {
+            throw new RuleException("capacity", "room.capacity.booked");
+        }
         room.update(form.getRoomNumber(), type, form.getFloor(), form.getCapacity(), form.getPricePerNight());
         try {
             rooms.saveAndFlush(room);
         } catch (DataIntegrityViolationException sameNumberSavedMeanwhile) {
             throw new RuleException("roomNumber", "room.number.taken");
         }
+    }
+
+    /** Bookings that still need this room, today or later. */
+    @Transactional(readOnly = true)
+    public long upcomingBookings(Long id) {
+        return rooms.countBookingsFrom(id, hotels.get().today());
     }
 
     /**

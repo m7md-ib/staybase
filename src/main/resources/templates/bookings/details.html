@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{booking.title(${booking.reservation.bookingNumber})}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{booking.title(${booking.reservation.bookingNumber})}">Booking</h1>
+  <p class="message good" role="status" th:if="${param.booked}" th:text="#{booking.booked}">Booked</p>
+  <p class="message good" role="status" th:if="${param.changed}" th:text="#{booking.changed}">Changed</p>
+  <p class="message good" role="status" th:if="${param.cancelled}" th:text="#{booking.cancelled}">Cancelled</p>
+  <p class="message bad" role="alert" th:if="${param.late}" th:text="#{booking.cancel.late}">Too late</p>
+  <p class="message bad" role="alert" th:if="${base != '/bookings' and booking.reservation.status.name() == 'CONFIRMED' and booking.reservation.room.status.name() == 'OUT_OF_SERVICE'}"
+     th:text="#{booking.room.out}">Room out of service</p>
+  <dl class="facts" th:with="r=${booking.reservation}">
+    <div><dt th:text="#{booking.status}">Status</dt><dd th:class="'status ' + ${r.status}" th:text="#{'booking.status.' + ${r.status}}">Confirmed</dd></div>
+    <div><dt th:text="#{stay.checkin}">Check-in</dt><dd><bdi th:text="${#temporals.format(r.checkInDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <bdi dir="ltr" th:text="${hotel.checkInTime}">14:00</bdi></dd></div>
+    <div><dt th:text="#{stay.checkout}">Check-out</dt><dd><bdi th:text="${#temporals.format(r.checkOutDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <bdi dir="ltr" th:text="${hotel.checkOutTime}">12:00</bdi></dd></div>
+    <div><dt th:text="#{check.room}">Room</dt><dd><bdi th:text="${r.room.roomType.name(#locale)}">Double</bdi>
+      <bdi dir="ltr" th:unless="${base == '/bookings'}" th:text="${r.room.roomNumber}">101</bdi></dd></div>
+    <div><dt th:text="#{room.capacity}">Guests</dt><dd th:text="${r.guestCount}">2</dd></div>
+    <div th:unless="${base == '/bookings'}"><dt th:text="#{booking.guest}">Guest</dt><dd><bdi th:text="${r.guest.fullName}">Name</bdi><br>
+      <bdi dir="ltr" class="small" th:text="${r.guest.phone}">Phone</bdi></dd></div>
+  </dl>
+  <table th:replace="~{bookings/parts :: price(${booking.price}, false)}"></table>
+  <th:block th:if="${booking.reservation.status.name() == 'CONFIRMED'}">
+    <p th:text="${booking.beforeDeadline()} ? #{booking.deadline(${#temporals.format(booking.changeDeadline, 'd MMM yyyy HH:mm', #locale)})} : #{booking.deadline.passed}">Deadline</p>
+    <p class="actions">
+      <a class="button" th:if="${canChange}" th:href="@{${base + '/' + booking.reservation.bookingNumber + '/change'}}" th:text="#{booking.change}">Change</a>
+      <a th:if="${canCancel}" th:href="@{${base + '/' + booking.reservation.bookingNumber + '/cancel'}}" th:text="#{booking.cancel}">Cancel</a>
+    </p>
+  </th:block>
+  <p><a th:href="@{${base}}" th:text="#{booking.back}">Back</a></p>
+</section>
+</body>
+</html>

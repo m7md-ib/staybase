@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Every night with its price, then tax and total. -->
+<table th:fragment="price(price, seasons)" class="compact">
+  <thead><tr>
+    <th scope="col" th:text="#{check.night}">Night</th><th scope="col" th:if="${seasons}" th:text="#{season.name}">Season</th>
+    <th scope="col" class="amount" th:text="#{check.price}">Price</th>
+  </tr></thead>
+  <tbody><tr th:each="night : ${price.nights}">
+    <td><bdi th:text="${#temporals.format(night.date, 'd MMM yyyy', #locale)}">1 Jul</bdi></td>
+    <td th:if="${seasons}"><bdi th:text="${night.season ?: '-'}">Summer</bdi></td>
+    <td class="amount"><bdi dir="ltr" th:text="${hotel.money(night.price)}">40.00</bdi></td>
+  </tr></tbody>
+  <tfoot>
+    <tr><th scope="row" th:colspan="${seasons} ? 2 : 1" th:text="#{check.subtotal}">Subtotal</th>
+      <td class="amount"><bdi dir="ltr" th:text="${hotel.money(price.subtotal)}">40.00</bdi></td></tr>
+    <tr><th scope="row" th:colspan="${seasons} ? 2 : 1" th:text="#{check.tax}">Tax</th>
+      <td class="amount"><bdi dir="ltr" th:text="${hotel.money(price.tax)}">4.00</bdi></td></tr>
+    <tr class="total"><th scope="row" th:colspan="${seasons} ? 2 : 1" th:text="#{check.total}">Total</th>
+      <td class="amount"><bdi dir="ltr" th:text="${hotel.money(price.total)}">44.00</bdi></td></tr>
+  </tfoot>
+</table>
+
+<!-- Dates and number of guests. Sent with GET, so a search can be repeated or bookmarked. -->
+<form th:fragment="stay(action)" class="stay-form" th:action="${action}" th:object="${form}" method="get" novalidate>
+  <div th:replace="~{fields :: input('checkIn', #{stay.checkin}, 'date', 'off', null)}"></div>
+  <div th:replace="~{fields :: input('checkOut', #{stay.checkout}, 'date', 'off', null)}"></div>
+  <div th:replace="~{fields :: input('guests', #{room.capacity}, 'number', 'off', null)}"></div>
+  <button class="secondary" th:text="#{stay.search}">Show free rooms</button>
+</form>
+
+<!-- Free rooms as radio buttons with one confirm button. "numbers" shows room numbers, for reception. -->
+<form th:fragment="choose(action, numbers, confirm)" th:action="${action}" th:object="${form}" method="post">
+  <input type="hidden" name="checkIn" th:value="*{checkIn}">
+  <input type="hidden" name="checkOut" th:value="*{checkOut}">
+  <input type="hidden" name="guests" th:value="*{guests}">
+  <fieldset class="offers">
+    <legend th:text="#{stay.choose.title}">Choose a room</legend>
+    <p class="error" role="alert" th:if="${#fields.hasErrors('roomId')}" th:text="${#fields.errors('roomId')[0]}">Error</p>
+    <label class="offer" th:each="offer : ${offers}">
+      <input type="radio" name="roomId" required th:value="${offer.room.id}" th:checked="*{roomId == __${offer.room.id}__}">
+      <span th:replace="~{:: offer(${offer}, ${numbers})}">Room</span>
+    </label>
+  </fieldset>
+  <button class="primary" th:text="${confirm}">Confirm</button>
+</form>
+
+<span th:fragment="offer(offer, numbers)" class="offer-text">
+  <span><b><bdi th:text="${offer.room.roomType.name(#locale)}">Double</bdi></b>
+    <th:block th:if="${numbers}"><bdi dir="ltr" th:text="${offer.room.roomNumber}">101</bdi></th:block><br>
+    <small th:text="#{room.capacity.upto(${offer.room.capacity})}">Up to 2 guests</small></span>
+  <span class="amount"><b><bdi dir="ltr" th:text="${hotel.money(offer.price.total)}">132.00 USD</bdi></b><br>
+    <small th:text="#{stay.total(${offer.price.nights.size()})}">With tax, 2 nights</small></span>
+</span>
+</html>

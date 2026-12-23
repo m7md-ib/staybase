@@ -1,0 +1,231 @@
+package com.staybase.reservation;
+
+import com.staybase.account.Role;
+import com.staybase.account.SignedInUser;
+import com.staybase.guest.Guest;
+import com.staybase.guest.GuestService;
+import com.staybase.hotel.Hotel;
+import com.staybase.hotel.HotelRepository;
+import com.staybase.room.PriceService;
+import com.staybase.room.Room;
+import com.staybase.room.RoomRepository;
+import com.staybase.room.RoomStatus;
+import com.staybase.room.StayPrice;
+import com.staybase.shared.NotFoundException;
+import com.staybase.shared.RuleException;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Search, book, change and cancel (F9 to F15).
+ *
+ * <p>Whoever books or changes first locks the room row, so two people wanting the same room are handled one
+ * after the other and the second gets a clear answer. If any code ever forgot the lock, the unique key on
+ * room and night would still refuse the second booking. READ_COMMITTED lets the second see what the first
+ * just saved.
+ */
+@Service
+public class ReservationService {
+
+    private static final int PAGE_SIZE = 50;
+    private static final int FURTHEST_YEARS = 2;
+    /** Without 0, O, 1, I and L, which are easily confused on the phone. */
+    private static final String NUMBER_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+
+    private static final int NUMBER_LENGTH = 10;
+
+    private final SecureRandom random = new SecureRandom();
+    private final ReservationRepository reservations;
+    private final NightRepository nights;
+    private final BookingEmailQueue emails;
+    private final RoomRepository rooms;
+    private final PriceService prices;
+    private final GuestService guests;
+    private final HotelRepository hotels;
+
+    ReservationService(
+            ReservationRepository reservations,
+            NightRepository nights,
+            BookingEmailQueue emails,
+            RoomRepository rooms,
+            PriceService prices,
+            GuestService guests,
+            HotelRepository hotels) {
+        this.reservations = reservations;
+        this.nights = nights;
+        this.emails = emails;
+        this.rooms = rooms;
+        this.prices = prices;
+        this.guests = guests;
+        this.hotels = hotels;
+    }
+
+    @Transactional(readOnly = true)
+    public List<RoomOffer> search(StayForm stay) {
+        return search(stay, 0);
+    }
+
+    /** Rooms the booking could move to, its present room included. */
+    @Transactional(readOnly = true)
+    public List<RoomOffer> searchForChange(String number, SignedInUser user, StayForm stay) {
+        return search(stay, find(number, user).getId());
+    }
+
+    /** Booked at the desk: confirmed at once and paid before check-out (D10). */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public String bookAtDesk(Long guestId, StayForm stay, SignedInUser receptionist) {
+        checkStay(stay);
+        Guest guest = guests.guest(guestId);
+        Room room = lockFreeRoom(stay, 0);
+        var reservation = new Reservation(newNumber(), guest, receptionist.getId(), ReservationStatus.CONFIRMED);
+        saveStay(reservation, room, stay);
+        emails.add(reservation.getId(), BookingEmailQueue.Kind.CONFIRMED);
+        return reservation.getBookingNumber();
+    }
+
+    /** All nights get today's prices again (F12). */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void change(String number, SignedInUser user, StayForm stay) {
+        Reservation reservation = lock(number, user);
+        if (!details(reservation).changeable()) {
+            throw new RuleException("checkIn", "booking.change.late");
+        }
+        checkStay(stay);
+        lockInOrder(reservation.getRoom().getId(), stay.getRoomId());
+        Room room = lockFreeRoom(stay, reservation.getId());
+        nights.delete(reservation.getId());
+        saveStay(reservation, room, stay);
+        emails.add(reservation.getId(), BookingEmailQueue.Kind.CHANGED);
+    }
+
+    /** @return false when it can no longer be cancelled */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public boolean cancel(String number, SignedInUser user) {
+        Reservation reservation = lock(number, user);
+        if (!details(reservation).cancellable(user.getRole() == Role.RECEPTIONIST)) {
+            return false;
+        }
+        reservation.cancel(Instant.now());
+        nights.release(reservation.getId());
+        emails.add(reservation.getId(), BookingEmailQueue.Kind.CANCELLED);
+        return true;
+    }
+
+    @Transactional(readOnly = true)
+    public BookingDetails details(String number, SignedInUser user) {
+        return details(find(number, user));
+    }
+
+    /** For background jobs, where nobody is logged in. */
+    @Transactional(readOnly = true)
+    BookingDetails details(String number) {
+        return details(reservations.findByNumber(number).orElseThrow(NotFoundException::new));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Reservation> ofGuest(SignedInUser guest) {
+        return reservations.findOfUser(guest.getId());
+    }
+
+    /** @param text part of the guest's name, or a whole booking number */
+    @Transactional(readOnly = true)
+    public Slice<Reservation> all(ReservationStatus status, LocalDate from, LocalDate to, String text, int page) {
+        return reservations.search(
+                status, from, to, text == null ? "" : text.strip(), PageRequest.of(Math.max(page, 0), PAGE_SIZE));
+    }
+
+    private List<RoomOffer> search(StayForm stay, long exceptReservationId) {
+        checkStay(stay);
+        List<Room> free = rooms.findFree(stay.getCheckIn(), stay.getCheckOut(), stay.getGuests(), exceptReservationId);
+        Map<Long, StayPrice> priceByRoom = prices.pricesOf(free, stay.getCheckIn(), stay.getCheckOut());
+        return free.stream()
+                .map(room -> new RoomOffer(room, priceByRoom.get(room.getId()), 1))
+                .toList();
+    }
+
+    private void checkStay(StayForm stay) {
+        PriceService.checkDates(stay.getCheckIn(), stay.getCheckOut());
+        LocalDate today = hotels.get().today();
+        if (stay.getCheckIn().isBefore(today)) {
+            throw new RuleException("checkIn", "stay.past");
+        }
+        if (stay.getCheckIn().isAfter(today.plusYears(FURTHEST_YEARS))) {
+            throw new RuleException("checkIn", "stay.far");
+        }
+    }
+
+    /** Always the lower id first, so two changes that swap rooms cannot wait for each other forever. */
+    private void lockInOrder(Long oldRoomId, Long newRoomId) {
+        Stream.of(oldRoomId, newRoomId == null ? oldRoomId : newRoomId)
+                .distinct()
+                .sorted()
+                .forEach(rooms::findAndLock);
+    }
+
+    private Room lockFreeRoom(StayForm stay, long exceptReservationId) {
+        if (stay.getRoomId() == null) {
+            throw new RuleException("roomId", "stay.choose");
+        }
+        Room room = rooms.findAndLock(stay.getRoomId()).orElseThrow(NotFoundException::new);
+        if (room.getCapacity() < stay.getGuests()) {
+            throw new RuleException("roomId", "stay.capacity");
+        }
+        if (room.getStatus() == RoomStatus.OUT_OF_SERVICE
+                || rooms.countTakenNights(room.getId(), stay.getCheckIn(), stay.getCheckOut(), exceptReservationId)
+                        > 0) {
+            throw new RuleException("roomId", "stay.taken");
+        }
+        return room;
+    }
+
+    private void saveStay(Reservation reservation, Room room, StayForm stay) {
+        Hotel hotel = hotels.get();
+        StayPrice price = prices.priceOf(room.getId(), stay.getCheckIn(), stay.getCheckOut());
+        reservation.setStay(room, stay.getCheckIn(), stay.getCheckOut(), stay.getGuests(), hotel.taxRate());
+        reservations.saveAndFlush(reservation);
+        try {
+            nights.add(reservation.getId(), room.getId(), price.nights());
+        } catch (DuplicateKeyException roomTaken) {
+            throw new RuleException("roomId", "stay.taken");
+        }
+    }
+
+    private Reservation find(String number, SignedInUser user) {
+        return visible(reservations.findByNumber(number).orElseThrow(NotFoundException::new), user);
+    }
+
+    private Reservation lock(String number, SignedInUser user) {
+        return visible(reservations.findAndLock(number).orElseThrow(NotFoundException::new), user);
+    }
+
+    /** Another guest's booking looks exactly like one that does not exist (F15). */
+    private static Reservation visible(Reservation reservation, SignedInUser user) {
+        boolean own = user.getId().equals(reservation.getGuest().getUserId());
+        if (user.getRole() == Role.GUEST && !own) {
+            throw new NotFoundException();
+        }
+        return reservation;
+    }
+
+    private BookingDetails details(Reservation reservation) {
+        Hotel hotel = hotels.get();
+        StayPrice price = StayPrice.of(nights.of(reservation.getId()), reservation.getTaxRate(), hotel.moneyDigits());
+        return new BookingDetails(reservation, price, hotel.changeDeadline(reservation.getCheckInDate()));
+    }
+
+    private String newNumber() {
+        return random.ints(NUMBER_LENGTH, 0, NUMBER_LETTERS.length())
+                .mapToObj(index -> NUMBER_LETTERS.substring(index, index + 1))
+                .reduce("", String::concat);
+    }
+}

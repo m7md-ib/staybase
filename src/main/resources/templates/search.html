@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{search.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{search.title}">Find a room</h1>
+  <form th:replace="~{bookings/parts :: stay(@{/search})}"></form>
+  <th:block th:if="${offers != null}">
+    <h2 th:text="#{search.result}">Free rooms</h2>
+    <p role="status" th:if="${offers.isEmpty()}" th:text="#{stay.none}">No free rooms</p>
+    <ul class="offers" th:unless="${offers.isEmpty()}">
+      <li class="offer" th:each="offer : ${offers}">
+        <span th:replace="~{bookings/parts :: offer(${offer}, false)}">Room</span>
+      </li>
+    </ul>
+    <p class="note" th:unless="${offers.isEmpty()}" th:text="#{search.how}">Contact reception to book</p>
+  </th:block>
+</section>
+</body>
+</html>

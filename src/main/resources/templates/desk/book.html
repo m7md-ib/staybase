@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{book.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{book.title}">Book a room</h1>
+  <p><span th:text="#{book.for}">Guest:</span> <b><bdi th:text="${guest.fullName}">Name</bdi></b>
+    <bdi dir="ltr" th:text="${guest.phone}">Phone</bdi></p>
+  <form th:replace="~{bookings/parts :: stay(@{/desk/guests/{id}/book(id=${guest.id})})}"></form>
+  <p role="status" th:if="${offers != null and offers.isEmpty()}" th:text="#{stay.none}">No free rooms</p>
+  <th:block th:if="${offers != null and !offers.isEmpty()}">
+    <form th:replace="~{bookings/parts :: choose(@{/desk/guests/{id}/book(id=${guest.id})}, true, #{book.confirm})}"></form>
+    <p class="hint" th:text="#{book.email(${guest.email})}">Email</p>
+  </th:block>
+  <p><a th:href="@{/desk/guests/{id}(id=${guest.id})}" th:text="#{guest.back}">Back</a></p>
+</section>
+</body>
+</html>

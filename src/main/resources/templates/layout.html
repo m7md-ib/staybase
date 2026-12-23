@@ -14,6 +14,7 @@
   <header class="site-header">
     <a class="brand" th:href="@{/}">StayBase</a>
     <nav th:aria-label="#{nav.label}">
+      <a th:if="${signedIn == null or signedIn.role.name() == 'GUEST'}" th:href="@{/search}" th:text="#{search.title}">Find a room</a>
       <th:block th:if="${signedIn == null}">
         <a th:href="@{/login}" th:text="#{nav.login}">Log in</a>
         <a th:href="@{/register}" th:text="#{nav.register}">Register</a>
@@ -22,8 +23,13 @@
         <th:block th:if="${signedIn.role.name() == 'MANAGER'}">
           <a th:href="@{/manage/rooms}" th:text="#{rooms.title}">Rooms</a>
           <a th:href="@{/manage/prices}" th:text="#{season.title}">Prices</a>
+          <a th:href="@{/manage/bookings}" th:text="#{bookings.all}">Bookings</a>
         </th:block>
         <a th:href="@{${signedIn.role.homePath()}}" th:text="#{'nav.home.' + ${signedIn.role}}">My area</a>
+        <th:block th:if="${signedIn.role.name() == 'RECEPTIONIST'}">
+          <a th:href="@{/desk/bookings}" th:text="#{bookings.all}">Bookings</a>
+          <a th:href="@{/desk/guests}" th:text="#{guests.title}">Guests</a>
+        </th:block>
         <form th:action="@{/logout}" method="post">
           <button class="link" th:text="#{nav.logout}">Log out</button>
         </form>

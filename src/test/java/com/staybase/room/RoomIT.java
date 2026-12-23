@@ -57,7 +57,9 @@ class RoomIT {
     void oneTypeAndNoRooms() throws Exception {
         String database = jdbc.sql("SELECT DATABASE()").query(String.class).single();
         assertThat(database).as("these tests delete all rooms").endsWith("_test");
-        for (String table : new String[] {"seasonal_rate", "room", "room_type"}) {
+        for (String table :
+                new String[] {"booking_email", "reservation_night", "reservation", "seasonal_rate", "room", "room_type"
+                }) {
             jdbc.sql("DELETE FROM " + table).update();
         }
         manage(post("/manage/room-types").param("nameEn", "Double").param("nameAr", "مزدوجة"))

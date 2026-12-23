@@ -16,4 +16,8 @@ public interface SeasonalRateRepository extends JpaRepository<SeasonalRate, Long
             WHERE s.roomType.id = :typeId AND s.firstNight <= :last AND s.lastNight >= :first
             """)
     List<SeasonalRate> findOverlapping(Long typeId, LocalDate first, LocalDate last);
+
+    /** The same for all types. */
+    @Query("SELECT s FROM SeasonalRate s WHERE s.firstNight <= :last AND s.lastNight >= :first")
+    List<SeasonalRate> findOverlapping(LocalDate first, LocalDate last);
 }

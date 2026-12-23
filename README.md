@@ -3,8 +3,9 @@
 Hotel management system: Java 21, Spring Boot, Thymeleaf, MySQL 8.4.
 Requirements: [docs/product/prd.md](docs/product/prd.md). Plan: [docs/plan.md](docs/plan.md).
 
-University project. **Working now:** accounts with three roles, rooms, seasonal prices and the reception
-room board, in Arabic and English. **In progress:** booking. See the plan for the rest.
+University project. **Working now:** accounts with three roles, rooms, seasonal prices, the reception room
+board, guest records, and booking at the desk with change, cancellation and emails, in Arabic and English.
+**Next:** online booking and payment, check-in and check-out. See the plan for the rest.
 
 ## Run on Windows
 1. Install JDK 21 and MySQL 8.4, and finish MySQL setup with MySQL Configurator.
@@ -42,7 +43,7 @@ room board, in Arabic and English. **In progress:** booking. See the plan for th
 
 ## Test
 `.\mvnw.cmd test` runs tests that need no database. For all tests, use the test database.
-They delete its accounts and rooms, and refuse to run on a database whose name does not end in `_test`:
+They delete its accounts, rooms and bookings, and refuse to run on a database whose name does not end in `_test`:
 
 ```powershell
 $env:STAYBASE_DB_URL = "jdbc:mysql://localhost:3306/staybase_test"

@@ -1,11 +1,15 @@
 package com.staybase.room;
 
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toMap;
+
 import com.staybase.hotel.Hotel;
 import com.staybase.hotel.HotelRepository;
 import com.staybase.shared.NotFoundException;
 import com.staybase.shared.RuleException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -68,17 +72,35 @@ public class PriceService {
 
     @Transactional(readOnly = true)
     public StayPrice priceOf(Long roomId, LocalDate checkIn, LocalDate checkOut) {
+        Room room = rooms.findById(roomId).orElseThrow(NotFoundException::new);
+        return pricesOf(List.of(room), checkIn, checkOut).get(roomId);
+    }
+
+    /** Prices of several rooms for the same dates, by room id. */
+    @Transactional(readOnly = true)
+    public Map<Long, StayPrice> pricesOf(List<Room> priced, LocalDate checkIn, LocalDate checkOut) {
+        checkDates(checkIn, checkOut);
+        Hotel hotel = hotels.get();
+        Map<Long, List<SeasonalRate>> seasonsByType = seasons.findOverlapping(checkIn, checkOut.minusDays(1)).stream()
+                .collect(groupingBy(season -> season.getRoomType().getId()));
+        return priced.stream()
+                .collect(toMap(
+                        Room::getId,
+                        room -> StayPrice.calculate(
+                                room.getPricePerNight(),
+                                seasonsByType.getOrDefault(room.getRoomType().getId(), List.of()),
+                                checkIn,
+                                checkOut,
+                                hotel.taxRate(),
+                                hotel.moneyDigits())));
+    }
+
+    public static void checkDates(LocalDate checkIn, LocalDate checkOut) {
         if (!checkOut.isAfter(checkIn)) {
             throw new RuleException("checkOut", "stay.order");
         }
         if (checkOut.isAfter(checkIn.plusDays(LONGEST_STAY))) {
             throw new RuleException("checkOut", "stay.long");
         }
-        Room room = rooms.findById(roomId).orElseThrow(NotFoundException::new);
-        Hotel hotel = hotels.get();
-        List<SeasonalRate> applicable =
-                seasons.findOverlapping(room.getRoomType().getId(), checkIn, checkOut.minusDays(1));
-        return StayPrice.calculate(
-                room.getPricePerNight(), applicable, checkIn, checkOut, hotel.taxRate(), hotel.moneyDigits());
     }
 }
