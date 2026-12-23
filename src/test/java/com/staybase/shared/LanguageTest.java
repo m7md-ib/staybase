@@ -44,6 +44,8 @@ class LanguageTest {
                         "StayBase",
                         "Address",
                         4,
+                        "hotel@example.com",
+                        "+15550100100",
                         LocalTime.of(14, 0),
                         LocalTime.NOON,
                         java.util.Currency.getInstance("USD"),

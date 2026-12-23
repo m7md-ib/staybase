@@ -7,7 +7,7 @@
     <div th:each="group : ${ {'arrivals', 'departures'} }" th:with="list=${group == 'arrivals'} ? ${arrivals} : ${departures}">
       <h2 th:text="#{'desk.' + ${group}} + ' (' + ${list.size()} + ')'">Arrivals (2)</h2>
       <p th:if="${list.isEmpty()}" th:text="#{'desk.' + ${group} + '.none'}">Nobody</p>
-      <ul class="counts lines">
+      <ul class="lines">
         <li th:each="booking : ${list}" th:with="date=${group == 'arrivals'} ? ${booking.checkInDate} : ${booking.checkOutDate}">
           <a th:href="@{/desk/bookings/{n}(n=${booking.bookingNumber})}"><bdi th:text="${booking.guest.fullName}">Guest</bdi></a>
           <span><span th:text="#{check.room}">Room</span> <bdi dir="ltr" th:text="${booking.room.roomNumber}">101</bdi></span>

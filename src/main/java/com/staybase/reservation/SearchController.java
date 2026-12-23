@@ -4,6 +4,7 @@ import com.staybase.hotel.HotelRepository;
 import com.staybase.payment.PaymentService;
 import com.staybase.shared.RuleException;
 import jakarta.validation.Valid;
+import java.util.Comparator;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -25,7 +26,8 @@ public class SearchController {
     }
 
     @GetMapping("/search")
-    public String form(@ModelAttribute("form") StayForm form) {
+    public String form(@ModelAttribute("form") StayForm form, Model model) {
+        model.addAttribute("hotel", hotels.find().orElse(null));
         return "search";
     }
 
@@ -33,7 +35,12 @@ public class SearchController {
     public String search(@Valid @ModelAttribute("form") StayForm form, BindingResult errors, Model model) {
         if (!errors.hasErrors()) {
             try {
-                model.addAttribute("offers", RoomOffer.grouped(reservations.search(form)));
+                model.addAttribute(
+                        "offers",
+                        RoomOffer.grouped(reservations.search(form)).stream()
+                                .sorted(Comparator.comparing(
+                                        offer -> offer.price().total()))
+                                .toList());
             } catch (RuleException refused) {
                 errors.rejectValue(refused.field(), refused.messageKey());
             }

@@ -5,6 +5,7 @@
   <h1 th:text="${roomId == null} ? #{room.add} : #{room.edit(${form.roomNumber})}">Room</h1>
   <form class="narrow" th:action="${roomId == null} ? @{/manage/rooms/new} : @{/manage/rooms/{id}(id=${roomId})}"
         th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: input('roomNumber', #{room.number}, 'text', 'off', null)}"></div>
     <div th:replace="~{fields :: select('roomTypeId', #{room.type}, ${types})}"></div>
     <div th:replace="~{fields :: input('floor', #{room.floor}, 'number', 'off', null)}"></div>

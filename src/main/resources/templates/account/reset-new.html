@@ -8,6 +8,7 @@
     <p><a th:href="@{/reset-password}" th:text="#{reset.again}">Request a new link</a></p>
   </th:block>
   <form th:if="${usable}" th:action="@{/reset-password/new}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <input type="hidden" th:field="*{token}">
     <div th:replace="~{fields :: input('password', #{form.password.new}, 'password', 'new-password', #{form.password.hint})}"></div>
     <div th:replace="~{fields :: input('confirmation', #{form.confirmation}, 'password', 'new-password', null)}"></div>

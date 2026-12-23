@@ -15,8 +15,8 @@
       <th scope="col"><span class="visually-hidden" th:text="#{book.title}">Book</span></th>
     </tr></thead>
     <tbody><tr th:each="guest : ${guests}">
-      <td><a th:href="@{/desk/guests/{id}(id=${guest.id})}"><bdi th:text="${guest.fullName}">Name</bdi></a></td>
-      <td><bdi dir="ltr" th:text="${guest.phone}">Phone</bdi><br><bdi dir="ltr" th:text="${guest.email}">Email</bdi></td>
+      <td><span class="cell-label" th:text="#{form.name} + ': '">Name: </span><a th:href="@{/desk/guests/{id}(id=${guest.id})}"><bdi th:text="${guest.fullName}">Name</bdi></a></td>
+      <td><span class="cell-label" th:text="#{staff.contact} + ': '">Contact: </span><bdi dir="ltr" th:text="${guest.phone}">Phone</bdi><br><bdi dir="ltr" th:text="${guest.email}">Email</bdi></td>
       <td><a th:href="@{/desk/guests/{id}/book(id=${guest.id})}" th:text="#{book.title}"
              th:aria-label="#{book.title} + ' ' + ${guest.fullName}">Book</a></td>
     </tr></tbody>

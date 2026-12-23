@@ -4,6 +4,7 @@
 <section class="panel narrow">
   <h1 th:text="#{register.title}">Create account</h1>
   <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: input('fullName', #{form.name}, 'text', 'name', null)}"></div>
     <div th:replace="~{fields :: input('email', #{form.email.label}, 'email', 'email', null)}"></div>
     <div th:replace="~{fields :: input('phone', #{form.phone.label}, 'tel', 'tel', #{form.phone.hint})}"></div>

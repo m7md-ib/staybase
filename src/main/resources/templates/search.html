@@ -3,7 +3,15 @@
 <body>
 <section class="panel">
   <h1 th:text="#{search.title}">Find a room</h1>
-  <form th:replace="~{bookings/parts :: stay(@{/search})}"></form>
+  <th:block th:if="${offers == null or offers.isEmpty()}">
+    <form th:replace="~{bookings/parts :: stay(@{/search})}"></form>
+  </th:block>
+  <details class="stay-edit" th:unless="${offers == null or offers.isEmpty()}">
+    <summary><bdi th:text="${#temporals.format(form.checkIn, 'd MMM yyyy', #locale)}">1 Jul</bdi> –
+      <bdi th:text="${#temporals.format(form.checkOut, 'd MMM yyyy', #locale)}">3 Jul</bdi> ·
+      <span th:text="#{stay.guests(${form.guests})}">2 guests</span> · <span class="edit" th:text="#{form.edit}">Edit</span></summary>
+    <form th:replace="~{bookings/parts :: stay(@{/search})}"></form>
+  </details>
   <th:block th:if="${offers != null}">
     <h2 th:text="#{search.result}">Free rooms</h2>
     <p role="status" th:if="${offers.isEmpty()}" th:text="#{stay.none}">No free rooms</p>
@@ -15,7 +23,7 @@
            th:text="#{search.book}">Book</a>
       </li>
     </ul>
-    <p class="note" th:unless="${canBook or offers.isEmpty()}" th:text="#{search.how}">Contact reception to book</p>
+    <th:block th:unless="${canBook}"><p th:replace="~{bookings/parts :: contact(#{search.how})}"></p></th:block>
   </th:block>
 </section>
 </body>

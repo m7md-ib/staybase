@@ -15,6 +15,8 @@ public record Hotel(
         String name,
         String location,
         int stars,
+        String email,
+        String phone,
         LocalTime checkInTime,
         LocalTime checkOutTime,
         Currency currency,

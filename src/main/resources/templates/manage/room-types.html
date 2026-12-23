@@ -20,6 +20,7 @@
   <h2 th:text="${typeId == null} ? #{type.add} : #{type.edit}">Add type</h2>
   <form class="narrow" th:action="${typeId == null} ? @{/manage/room-types} : @{/manage/room-types/{id}(id=${typeId})}"
         th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: input('nameAr', #{type.ar}, 'text', 'off', null)}"></div>
     <div th:replace="~{fields :: input('nameEn', #{type.en}, 'text', 'off', null)}"></div>
     <button class="primary" th:text="#{form.save}">Save</button>

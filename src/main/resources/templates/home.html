@@ -2,17 +2,30 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{home.title}, ~{::section})}">
 <body>
 <section class="panel">
-  <th:block th:if="${hotel != null}">
-    <h1 th:text="#{home.welcome(${hotel.name})}">Welcome</h1>
-    <p th:text="#{home.intro}">Intro</p>
-    <dl class="facts">
-      <div><dt th:text="#{home.checkin}">Check-in</dt><dd><bdi th:text="${hotel.checkInTime}">14:00</bdi></dd></div>
-      <div><dt th:text="#{home.checkout}">Check-out</dt><dd><bdi th:text="${hotel.checkOutTime}">12:00</bdi></dd></div>
-      <div><dt th:text="#{home.stars}">Rating</dt><dd th:text="#{home.stars.value(${hotel.stars})}">4</dd></div>
-      <div><dt th:text="#{home.location}">Address</dt><dd><bdi th:text="${hotel.location}">Address</bdi></dd></div>
-    </dl>
-    <p class="actions"><a class="button" th:href="@{/search}" th:text="#{search.title}">Find a room</a></p>
-  </th:block>
+  <div class="home" th:if="${hotel != null}">
+    <div>
+      <h1 th:text="#{home.welcome(${hotel.name})}">Welcome</h1>
+      <p th:text="#{home.intro}">Intro</p>
+    </div>
+    <div class="home-search" th:if="${signedIn == null or signedIn.role.name() == 'GUEST'}">
+      <ul class="rack hero-keys" aria-hidden="true">
+        <li class="tag"><b>101</b></li>
+        <li class="tag OCCUPIED"><b>204</b></li>
+        <li class="tag"><b>302</b></li>
+      </ul>
+      <form th:replace="~{bookings/parts :: stay(@{/search})}"></form>
+    </div>
+    <div>
+      <dl class="facts">
+        <div><dt th:text="#{home.checkin}">Check-in</dt><dd><bdi th:text="${hotel.checkInTime}">14:00</bdi></dd></div>
+        <div><dt th:text="#{home.checkout}">Check-out</dt><dd><bdi th:text="${hotel.checkOutTime}">12:00</bdi></dd></div>
+        <div><dt th:text="#{home.stars}">Rating</dt><dd th:text="#{home.stars.value(${hotel.stars})}">4</dd></div>
+        <div><dt th:text="#{home.location}">Address</dt><dd><bdi th:text="${hotel.location}">Address</bdi></dd></div>
+        <div><dt th:text="#{form.email.label}">Email</dt><dd><a th:href="'mailto:' + ${hotel.email}"><bdi dir="ltr" th:text="${hotel.email}">Email</bdi></a></dd></div>
+      </dl>
+      <p th:replace="~{bookings/parts :: contact(#{home.contact})}"></p>
+    </div>
+  </div>
   <th:block th:if="${hotel == null}">
     <h1>StayBase</h1>
     <p th:text="#{home.setup}">Not set up</p>

@@ -7,6 +7,7 @@
   <p th:if="${guestId != null}"><a class="button" th:href="@{/desk/guests/{id}/book(id=${guestId})}" th:text="#{book.title}">Book a room</a></p>
   <form class="narrow" th:action="${guestId == null} ? @{/desk/guests/new} : @{/desk/guests/{id}(id=${guestId})}"
         th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: input('fullName', #{form.name}, 'text', 'off', null)}"></div>
     <div th:replace="~{fields :: input('email', #{form.email.label}, 'email', 'off', null)}"></div>
     <div th:replace="~{fields :: input('phone', #{form.phone.label}, 'tel', 'off', #{form.phone.hint})}"></div>

@@ -6,19 +6,22 @@
   <label th:for="${name}" th:text="${label}">Label</label>
   <input th:field="*{__${name}__}" th:type="${type}" th:autocomplete="${autocomplete}" th:required="${optional != true}"
          th:dir="${type == 'email' or type == 'tel' or type == 'number'} ? 'ltr'"
+         th:min="${type == 'date'} ? ${min}"
          th:step="${type == 'number'} ? 'any'"
          th:aria-invalid="${#fields.hasErrors('__${name}__')} ? 'true'"
-         th:aria-describedby="${name + '-hint ' + name + '-error'}">
+         th:aria-describedby="${#fields.hasErrors('__${name}__')} ? ${name + '-error'} : (${hint != null} ? ${name + '-hint'})">
   <p class="hint" th:if="${hint != null and !#fields.hasErrors('__${name}__')}" th:id="${name + '-hint'}" th:text="${hint}">Hint</p>
   <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:id="${name + '-error'}"
      th:text="${#fields.errors('__${name}__')[0]}">Error</p>
 </div>
+<!-- First thing in a form. app.js moves the focus here, so nobody misses that something is wrong. -->
+<p th:fragment="summary" class="message bad error-summary" tabindex="-1" th:if="${#fields.hasErrors('*')}" th:text="#{form.fix}">Check the fields</p>
 <!-- "options" is a list of Choice. Starts empty, so nothing is chosen by accident. -->
 <div th:fragment="select(name, label, options)" class="field">
   <label th:for="${name}" th:text="${label}">Label</label>
   <select th:field="*{__${name}__}" th:required="${optional != true}"
           th:aria-invalid="${#fields.hasErrors('__${name}__')} ? 'true'"
-          th:aria-describedby="${name + '-error'}">
+          th:aria-describedby="${#fields.hasErrors('__${name}__')} ? ${name + '-error'}">
     <option value="" th:text="#{form.choose}">Choose</option>
     <option th:each="option : ${options}" th:value="${option.id}" th:text="${option.text}">Option</option>
   </select>

@@ -15,6 +15,7 @@
     <button class="secondary" th:text="#{bookings.filter.apply}">Filter</button>
   </form>
   <p th:if="${bookings.isEmpty()}" th:text="${statuses == null} ? #{bookings.empty} : #{bookings.none}">No bookings</p>
+  <p th:if="${statuses == null and bookings.isEmpty()}"><a class="button" th:href="@{/search}" th:text="#{search.title}">Find a room</a></p>
   <table th:unless="${bookings.isEmpty()}">
     <thead><tr>
       <th scope="col" th:text="#{booking.number}">Number</th>
@@ -23,12 +24,12 @@
       <th scope="col" th:text="#{room.status}">Status</th>
     </tr></thead>
     <tbody><tr th:each="booking : ${bookings}">
-      <td><a th:href="@{${base + '/' + booking.bookingNumber}}"><bdi dir="ltr" th:text="${booking.bookingNumber}">ABC</bdi></a></td>
-      <td th:if="${statuses != null}"><bdi th:text="${booking.guest.fullName}">Guest</bdi></td>
-      <td><bdi th:text="${#temporals.format(booking.checkInDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <span th:text="#{season.to}">to</span> <bdi th:text="${#temporals.format(booking.checkOutDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi></td>
-      <td><bdi th:text="${booking.room.roomType.name(#locale)}">Double</bdi>
+      <td><span class="cell-label" th:text="#{booking.number} + ': '">Number: </span><a th:href="@{${base + '/' + booking.bookingNumber}}"><bdi dir="ltr" th:text="${booking.bookingNumber}">ABC</bdi></a></td>
+      <td th:if="${statuses != null}"><span class="cell-label" th:text="#{booking.guest} + ': '">Guest: </span><bdi th:text="${booking.guest.fullName}">Guest</bdi></td>
+      <td><span class="cell-label" th:text="#{booking.stay} + ': '">Stay: </span><bdi th:text="${#temporals.format(booking.checkInDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <span th:text="#{season.to}">to</span> <bdi th:text="${#temporals.format(booking.checkOutDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi></td>
+      <td><span class="cell-label" th:text="#{check.room} + ': '">Room: </span><bdi th:text="${booking.room.roomType.name(#locale)}">Double</bdi>
         <bdi dir="ltr" th:if="${statuses != null}" th:text="${booking.room.roomNumber}">101</bdi></td>
-      <td><span th:class="'status ' + ${booking.status}" th:text="#{'booking.status.' + ${booking.status}}">Confirmed</span></td>
+      <td><span class="cell-label" th:text="#{room.status} + ': '">Status: </span><span th:class="'status ' + ${booking.status}" th:text="#{'booking.status.' + ${booking.status}}">Confirmed</span></td>
     </tr></tbody>
   </table>
   <p class="actions" th:if="${statuses != null and (page > 0 or more)}">

@@ -7,6 +7,7 @@
   <p class="message bad" role="alert" th:unless="${bookedRoomReady}"
      th:text="#{checkin.room.notready(${reservation.room.roomNumber})}">The booked room is not ready</p>
   <form class="narrow" th:action="@{/desk/bookings/{n}/check-in(n=${reservation.bookingNumber})}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: select('roomId', #{check.room}, ${rooms})}"></div>
     <p class="hint" th:text="#{checkin.room.hint}">The booked price stays</p>
     <p th:if="${idEnding != null}" th:text="#{checkin.id.stored(${idEnding})}">ID on record</p>

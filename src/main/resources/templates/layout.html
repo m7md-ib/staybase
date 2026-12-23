@@ -12,30 +12,32 @@
 <body>
   <a class="skip" href="#content" th:text="#{layout.skip}">Skip</a>
   <header class="site-header">
-    <a class="brand" th:href="@{/}">StayBase</a>
+    <div class="brand-row">
+      <a class="brand" th:href="@{/}">StayBase</a>
+      <a class="language" th:unless="${hideLanguageSwitch}" th:href="${langUrl}" th:lang="#{layout.switch.code}"
+         th:text="#{layout.switch}">English</a>
+    </div>
     <nav th:aria-label="#{nav.label}">
-      <a th:if="${signedIn == null or signedIn.role.name() == 'GUEST'}" th:href="@{/search}" th:text="#{search.title}">Find a room</a>
+      <a th:if="${signedIn == null or signedIn.role.name() == 'GUEST'}" th:href="@{/search}" th:aria-current="${path == '/search'} ? 'page'" th:text="#{search.title}">Find a room</a>
       <th:block th:if="${signedIn == null}">
-        <a th:href="@{/login}" th:text="#{nav.login}">Log in</a>
-        <a th:href="@{/register}" th:text="#{nav.register}">Register</a>
+        <a th:href="@{/login}" th:aria-current="${path == '/login'} ? 'page'" th:text="#{nav.login}">Log in</a>
+        <a th:href="@{/register}" th:aria-current="${path == '/register'} ? 'page'" th:text="#{nav.register}">Register</a>
       </th:block>
       <th:block th:if="${signedIn != null}">
         <th:block th:if="${signedIn.role.name() == 'MANAGER'}">
-          <a th:href="@{/manage/rooms}" th:text="#{rooms.title}">Rooms</a>
-          <a th:href="@{/manage/prices}" th:text="#{season.title}">Prices</a>
-          <a th:href="@{/manage/bookings}" th:text="#{bookings.all}">Bookings</a>
+          <a th:href="@{/manage/rooms}" th:aria-current="${#strings.startsWith(path, '/manage/room')} ? 'page'" th:text="#{rooms.title}">Rooms</a>
+          <a th:href="@{/manage/prices}" th:aria-current="${#strings.startsWith(path, '/manage/prices')} ? 'page'" th:text="#{season.title}">Prices</a>
+          <a th:href="@{/manage/bookings}" th:aria-current="${#strings.startsWith(path, '/manage/bookings')} ? 'page'" th:text="#{bookings.all}">Bookings</a>
         </th:block>
-        <a th:href="@{${signedIn.role.homePath()}}" th:text="#{'nav.home.' + ${signedIn.role}}">My area</a>
+        <a th:href="@{${signedIn.role.homePath()}}" th:aria-current="${signedIn.role.homePath() == '/desk' ? (path == '/desk') : (#strings.startsWith(path, signedIn.role.homePath()))} ? 'page'" th:text="#{'nav.home.' + ${signedIn.role}}">My area</a>
         <th:block th:if="${signedIn.role.name() == 'RECEPTIONIST'}">
-          <a th:href="@{/desk/bookings}" th:text="#{bookings.all}">Bookings</a>
-          <a th:href="@{/desk/guests}" th:text="#{guests.title}">Guests</a>
+          <a th:href="@{/desk/bookings}" th:aria-current="${#strings.startsWith(path, '/desk/bookings')} ? 'page'" th:text="#{bookings.all}">Bookings</a>
+          <a th:href="@{/desk/guests}" th:aria-current="${#strings.startsWith(path, '/desk/guests')} ? 'page'" th:text="#{guests.title}">Guests</a>
         </th:block>
         <form th:action="@{/logout}" method="post">
           <button class="link" th:text="#{nav.logout}">Log out</button>
         </form>
       </th:block>
-      <a th:unless="${hideLanguageSwitch}" th:href="'?lang=' + #{layout.switch.code}" th:lang="#{layout.switch.code}"
-         th:text="#{layout.switch}">English</a>
     </nav>
   </header>
   <main id="content" th:insert="${content}"></main>

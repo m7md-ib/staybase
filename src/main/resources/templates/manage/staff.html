@@ -25,6 +25,7 @@
   <h2 th:text="#{staff.add}">Add receptionist</h2>
   <p th:text="#{staff.add.intro}">Intro</p>
   <form class="narrow" th:action="@{/manage/staff}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: input('firstName', #{staff.first}, 'text', 'off', null)}"></div>
     <div th:replace="~{fields :: input('lastName', #{staff.last}, 'text', 'off', null)}"></div>
     <div th:replace="~{fields :: input('email', #{form.email.label}, 'email', 'off', null)}"></div>

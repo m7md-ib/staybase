@@ -34,6 +34,7 @@
   <h2 th:text="${seasonId == null} ? #{season.add} : #{season.edit}">Add season</h2>
   <form class="narrow" th:action="${seasonId == null} ? @{/manage/prices} : @{/manage/prices/{id}(id=${seasonId})}"
         th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: input('name', #{season.name}, 'text', 'off', null)}"></div>
     <div th:replace="~{fields :: select('roomTypeId', #{room.type}, ${types})}"></div>
     <div th:replace="~{fields :: input('firstNight', #{season.first}, 'date', 'off', null)}"></div>

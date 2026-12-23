@@ -21,6 +21,10 @@
   </tfoot>
 </table>
 
+<!-- Reception's phone, for whoever cannot or does not want to book online. -->
+<p th:fragment="contact(text)" class="contact"><span th:text="${text}">Contact reception</span>
+  <a class="button" th:href="'tel:' + ${hotel.phone}"><span th:text="#{search.call}">Call</span>&nbsp;<bdi dir="ltr" th:text="${hotel.phone}">+1555</bdi></a></p>
+
 <!-- Who stays, when and where. "number" shows the room number. -->
 <dl th:fragment="who(r, number)" class="facts">
   <div><dt th:text="#{booking.guest}">Guest</dt><dd><bdi th:text="${r.guest.fullName}">Name</bdi></dd></div>
@@ -53,11 +57,12 @@
 </table>
 
 <!-- Dates and number of guests. Sent with GET, so a search can be repeated or bookmarked. -->
-<form th:fragment="stay(action)" class="stay-form" th:action="${action}" th:object="${form}" method="get" novalidate>
+<form th:fragment="stay(action)" class="stay-form" th:with="min=${hotel?.today()}" th:action="${action}" th:object="${form}" method="get" novalidate>
+  <p th:if="${#fields.hasErrors('checkIn') or #fields.hasErrors('checkOut') or #fields.hasErrors('guests')}" class="message bad error-summary" tabindex="-1" th:text="#{form.fix}">Check the fields</p>
   <div th:replace="~{fields :: input('checkIn', #{stay.checkin}, 'date', 'off', null)}"></div>
   <div th:replace="~{fields :: input('checkOut', #{stay.checkout}, 'date', 'off', null)}"></div>
   <div th:replace="~{fields :: input('guests', #{room.capacity}, 'number', 'off', null)}"></div>
-  <button class="secondary" th:text="#{stay.search}">Show free rooms</button>
+  <button th:class="${offers == null or offers.isEmpty()} ? 'primary' : 'secondary'" th:text="#{stay.search}">Show free rooms</button>
 </form>
 
 <!-- Free rooms as radio buttons with one confirm button. "numbers" shows room numbers, for reception. -->

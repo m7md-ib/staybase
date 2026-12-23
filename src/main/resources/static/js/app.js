@@ -11,3 +11,4 @@ document.addEventListener("click", (event) => {
 window.addEventListener("pageshow", () => {
   document.querySelectorAll("button:disabled").forEach((button) => (button.disabled = false));
 });
+document.querySelector(".error-summary")?.focus();

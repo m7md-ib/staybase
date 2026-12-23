@@ -5,6 +5,7 @@
   <h1 th:text="#{payment.desk}">Record payment</h1>
   <p><span th:text="#{payment.balance}">Balance</span>: <b><bdi dir="ltr" th:text="${hotel.money(ledger.balance)}">132.00</bdi></b></p>
   <form class="narrow" th:action="@{/desk/bookings/{n}/pay(n=${number})}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <input type="hidden" th:field="*{key}">
     <div th:replace="~{fields :: input('amount', #{payment.amount}, 'number', 'off', null)}"></div>
     <div th:replace="~{fields :: select('method', #{payment.method}, ${methods})}"></div>

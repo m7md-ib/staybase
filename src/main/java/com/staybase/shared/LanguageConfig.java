@@ -15,8 +15,8 @@ import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 @Configuration
 public class LanguageConfig implements WebMvcConfigurer {
 
-    /** "nu-latn" keeps digits as 0-9, so prices, dates and room numbers look the same everywhere. */
-    private static final Locale ARABIC = Locale.forLanguageTag("ar-u-nu-latn");
+    /** Jordan for month names such as كانون الثاني. "nu-latn" keeps digits as 0-9, so prices, dates and room numbers look the same everywhere. */
+    private static final Locale ARABIC = Locale.forLanguageTag("ar-JO-u-nu-latn");
 
     private static final Map<String, Locale> SUPPORTED = Map.of("ar", ARABIC, "en", Locale.ENGLISH);
 

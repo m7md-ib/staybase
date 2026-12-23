@@ -4,6 +4,7 @@
 <section class="panel">
   <h1 th:text="#{check.title}">Check a price</h1>
   <form class="narrow" th:action="@{/manage/prices/check}" th:object="${form}" method="get" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: select('roomId', #{check.room}, ${rooms})}"></div>
     <div th:replace="~{fields :: input('checkIn', #{stay.checkin}, 'date', 'off', null)}"></div>
     <div th:replace="~{fields :: input('checkOut', #{stay.checkout}, 'date', 'off', null)}"></div>
