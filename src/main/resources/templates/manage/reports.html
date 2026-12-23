@@ -38,7 +38,7 @@
       <tbody><tr th:each="day : ${report.days}">
         <td><b><bdi th:text="${#temporals.format(day.date, 'EEE d MMM', #locale)}">Mon 1 Jul</bdi></b></td>
         <td><span class="cell-label" th:text="#{report.bookings} + ': '">Label: </span><span th:text="${day.bookings}">2</span></td>
-        <td><span class="cell-label" th:text="#{report.occupancy} + ': '">Label: </span><span class="occupancy" th:if="${day.rooms > 0}"><meter aria-hidden="true" min="0" th:max="${day.rooms}" th:value="${day.booked}"></meter>
+        <td><span class="cell-label" th:text="#{report.occupancy} + ': '">Label: </span><span class="occupancy" th:if="${day.rooms > 0}"><svg class="bar" aria-hidden="true"><rect height="100%" th:width="${day.occupancy() + '%'}"></rect></svg>
           <bdi dir="ltr" th:text="${day.occupancy() + '%'}">60.0%</bdi> <span class="small" th:text="#{report.rooms(${day.booked}, ${day.rooms})}">6 of 10 rooms</span></span><span th:unless="${day.rooms > 0}">-</span></td>
         <td><span class="cell-label" th:text="#{report.net} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(day.money.net())}">0.00</bdi></td>
       </tr></tbody>
