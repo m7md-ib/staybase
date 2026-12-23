@@ -5,8 +5,10 @@ Requirements: [docs/product/prd.md](docs/product/prd.md). Plan: [docs/plan.md](d
 
 University project. **Working now:** accounts with three roles, rooms, seasonal prices, the reception room
 board, guest records, booking online and at the desk, change, cancellation, refunds, emails, check-in, check-out,
-invoice and cleaning, room service with notifications, and reports, in Arabic and English. **Next:** final checks
-and the user manual. See the plan for the rest.
+invoice and cleaning, room service with notifications, reports and hotel details, in Arabic and English.
+
+[User manual (Arabic)](docs/manual/StayBase-manual-ar.pdf) · [Quality results](docs/quality/results.md) ·
+[Security review](docs/security/review.md)
 
 Online payment is a simulation: the `dev` profile has a test payment page with test cards, and no real card
 or money is used. Without `dev`, guests can search, but book through reception, until a provider is added
@@ -35,6 +37,15 @@ behind `PaymentGateway`.
    profile writes every email there instead of sending it. Expired link: use "Forgot your password?"
    with `manager@example.com`.
 
+## Windows package without installation
+`packaging/windows/build.ps1` puts the program, a small Java and MySQL into one folder with `start.bat`, `backup.bat`
+and `restore.bat`. It is a demo for one computer:
+
+```powershell
+.\mvnw.cmd package
+powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1 -Jdk "<JDK 21 folder>" -Mysql "<MySQL 8.4 folder>" -Out dist\StayBase
+```
+
 ## Settings
 | Variable | Default |
 |---|---|
@@ -45,6 +56,9 @@ behind `PaymentGateway`.
 | `STAYBASE_MANAGER_EMAIL`, `STAYBASE_MANAGER_PHONE` | none; creates the first manager if there is none |
 | `STAYBASE_ID_KEY` | none, required without `dev`: 32 random bytes in Base64 that encrypt ID numbers. Losing it makes them unreadable |
 | `STAYBASE_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `STAYBASE_MAIL_FROM` | mail server, not used by `dev` |
+
+Migrations can use their own database user: set `SPRING_FLYWAY_USER` and `SPRING_FLYWAY_PASSWORD`. Then
+`STAYBASE_DB_USER` needs only `SELECT`, `INSERT`, `UPDATE` and `DELETE`.
 
 ## Test
 `.\mvnw.cmd test` runs tests that need no database. For all tests, use the test database.

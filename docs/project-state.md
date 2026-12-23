@@ -3,8 +3,8 @@
 > Single source of truth for progress across sessions. Read first, update at every change.
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
-- **Current stage:** 4 Build, M9 in progress
-- **Next step:** M9 on `feat/handover`: security review, hotel details, load test, browsers, restore, manual, ZIP
+- **Current stage:** 5 Verify, M9 ready for review
+- **Next step:** After M9 is approved, merge `feat/handover`. Then only the untested rows in `docs/quality/results.md` remain
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -13,8 +13,8 @@
 | G1 Discover (PRD, scope) | approved | 2026-12-22 | docs/product/prd.md |
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
-| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: approved 2026-12-24; M9: in progress |
-| G5 Verify | pending | | |
+| G4 Build milestones | in progress | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: approved 2026-12-24; M9: ready for review |
+| G5 Verify | ready for review | 2026-12-24 | docs/quality/results.md, docs/security/review.md |
 | G6 Production deploy approval | pending | | |
 
 ## Key decisions
@@ -42,7 +42,7 @@
 - Alerts are polled every 15 s. `IdleSessionFilter` keeps this from extending a session: only pages a person opens do
 - Reports: a later cancellation lowers the bookings of the day it was made, and past out-of-service days are not recorded.
   An online payment counts on the day it was started, as shown on the booking
-- No screen for hotel details yet (name, currency, tax): a hotel without sample data needs one SQL row. Decide by M9
+- Windows package: built by `packaging/windows/build.ps1` into `dist/` (not committed). Tried only on the development laptop
 - Permanent JDK 21 and MySQL 8.4.9 install still waits on the Windows prompt. M1 was verified with temporary portable copies
 
 ## Environments

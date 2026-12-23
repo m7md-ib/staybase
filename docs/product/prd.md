@@ -99,6 +99,8 @@ a receptionist's account off **[A]**.
 - D18 **[A]** Reports count by hotel day. New bookings: made that day, without cancelled and unpaid ones. Occupancy: rooms
   booked for the night out of all rooms the hotel had, also those out of service. Revenue: money received less money
   given back, tax included. A report covers at most 92 days.
+- D19 **[A]** The manager edits the hotel details. The currency is fixed after the first booking, and a new tax rate is for
+  new bookings only.
 
 Reservation states: Pending Payment, Confirmed, Checked In, Checked Out, Cancelled, Expired,
 No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service.
