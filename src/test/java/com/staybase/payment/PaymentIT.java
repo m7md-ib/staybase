@@ -400,6 +400,11 @@ class PaymentIT extends HotelTestBase {
         return send(body, gateway.sign(body));
     }
 
+    @Test
+    void hugePaymentMessageIsRefused() throws Exception {
+        send("x".repeat(64 * 1024 + 1), "any").andExpect(status().is(413));
+    }
+
     private ResultActions send(String body, String signature) throws Exception {
         return mvc.perform(post("/webhooks/payment")
                 .contentType("application/json")
