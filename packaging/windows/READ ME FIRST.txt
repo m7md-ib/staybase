@@ -1,0 +1,34 @@
+﻿StayBase - نظام إدارة الفندق
+
+التشغيل على Windows، بدون تنصيب أي برنامج:
+1. فك ضغط ملف ZIP كاملًا (زر يمين، ثم Extract All).
+2. افتح start.bat. إذا ظهرت رسالة حماية من Windows، اضغط More info ثم Run anyway.
+3. أول مرة تأخذ دقيقة تقريبًا، ثم يفتح المتصفح على صفحة اختيار كلمة سر المدير.
+   حساب المدير: manager@example.com
+4. للإيقاف: أغلق نافذة StayBase السوداء.
+
+هذه نسخة تجريبية: الدفع محاكاة، والرسائل تُكتب في مجلد emails بدل أن تُرسل.
+نسيت كلمة السر؟ استخدم "نسيت كلمة السر" في صفحة الدخول، ثم افتح أحدث ملف في emails.
+
+backup.bat   يحفظ نسخة احتياطية في مجلد backups.
+restore.bat  اسحب فوقه مجلدًا من backups لاسترجاعه.
+
+--------------------------------------------------------------------------
+
+StayBase - hotel management system
+
+Run on Windows, nothing to install:
+1. Extract the whole ZIP file (right click, Extract All).
+2. Open start.bat. If Windows shows a protection message, choose More info, then Run anyway.
+3. The first start takes about a minute. Then the browser opens the page where the manager
+   chooses a password. Manager account: manager@example.com
+4. To stop, close the black StayBase window.
+
+This is a demo: payment is simulated, and emails are written to the "emails" folder.
+Forgot the password? Use "Forgot your password?" on the login page, then open the newest file in "emails".
+
+backup.bat   saves a backup in the "backups" folder.
+restore.bat  drag a folder from "backups" onto it to restore it.
+
+Includes MySQL Community Server (GPLv2, see app\mysql\LICENSE) and Eclipse Temurin Java
+(GPLv2 with Classpath Exception, see app\runtime\legal). Source: https://github.com/m7md-ib/staybase
