@@ -3,8 +3,9 @@
 <body>
 <section class="panel">
   <h1 th:text="#{error.title}">Error</h1>
-  <p th:text="${status == 404} ? #{error.notfound} : (${status == 403} ? #{error.forbidden} : (${status == 429} ? #{error.limit} : (${status == 503} ? #{home.setup} : #{error.general})))">Message</p>
-  <p><a th:href="@{/}" th:text="#{error.home}">Home</a></p>
+  <div th:with="text=${status == 404} ? #{error.notfound} : (${status == 403} ? #{error.forbidden} : (${status == 429} ? #{error.limit} : (${status == 503} ? #{home.setup} : #{error.general})))">
+    <div th:replace="~{art :: empty('bell', ${text}, @{/}, #{error.home})}"></div>
+  </div>
 </section>
 </body>
 </html>

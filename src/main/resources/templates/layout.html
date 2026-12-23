@@ -11,7 +11,7 @@
 </head>
 <body>
   <a class="skip" href="#content" th:text="#{layout.skip}">Skip</a>
-  <header class="site-header">
+  <header class="site-header"><div class="bar-row">
     <div class="brand-row">
       <a class="brand" th:href="@{/}">StayBase</a>
       <a class="language" th:unless="${hideLanguageSwitch}" th:href="${langUrl}" th:lang="#{layout.switch.code}"
@@ -44,7 +44,7 @@
         </form>
       </th:block>
     </nav>
-  </header>
+  </div></header>
   <main id="content" th:insert="${content}"></main>
 </body>
 </html>

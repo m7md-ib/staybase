@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- An empty page: a drawing ("key" or "bell"), one sentence and the next step. "url" may be null. -->
+<div th:fragment="empty(drawing, text, url, label)" class="empty">
+  <svg th:if="${drawing == 'key'}" class="art" viewBox="0 0 120 88" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="28" cy="44" r="20"/><circle cx="28" cy="44" r="13"/><circle cx="20" cy="44" r="3"/>
+    <path d="M48 40h58l6 4-6 4H48M88 48v14h6v-6h6v6h6V48M56 36v16M62 36v16"/>
+  </svg>
+  <svg th:if="${drawing == 'bell'}" class="art" viewBox="0 0 120 88" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M22 64a38 38 0 0 1 76 0zM16 64h88v5H16zM24 69v7h72v-7M60 26v-8M52 18h16M34 56a27 27 0 0 1 16-19M60 8V3M42 11l-3-4M78 11l3-4"/>
+  </svg>
+  <p role="status" th:text="${text}">Nothing here</p>
+  <p th:if="${url != null}"><a class="button" th:href="${url}" th:text="${label}">Next step</a></p>
+</div>
+</html>

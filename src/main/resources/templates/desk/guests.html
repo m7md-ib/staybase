@@ -8,7 +8,7 @@
     <div><label for="text" th:text="#{guests.search}">Name, phone or email</label><input id="text" name="text" th:value="${text}"></div>
     <button class="secondary" th:text="#{guests.search.submit}">Search</button>
   </form>
-  <p th:if="${guests.isEmpty()}" th:text="#{guests.none}">No guests</p>
+  <th:block th:if="${guests.isEmpty()}"><div th:replace="~{art :: empty('key', #{guests.none}, null, null)}"></div></th:block>
   <table th:unless="${guests.isEmpty()}">
     <thead><tr>
       <th scope="col" th:text="#{form.name}">Name</th><th scope="col" th:text="#{staff.contact}">Contact</th>

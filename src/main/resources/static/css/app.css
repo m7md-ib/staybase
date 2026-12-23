@@ -14,19 +14,30 @@
 }
 
 :root {
-  --color-bg: #eaf0ed;
-  --color-surface: #fbfdfc;
-  --color-border: #bccbc4;
-  --color-text: #14251f;
-  --color-text-muted: #52645d;
-  --color-primary: #17503f;
-  --color-primary-hover: #0f3d30;
+  --color-bg: #f4f1ea;
+  --color-surface: #fffdf8;
+  --color-text: #18231f;
+  --color-text-muted: #56615b;
+  --color-border: #ddd6c8;
+  --color-border-input: #7d8a83;
+  --color-primary: #1b5444;
+  --color-primary-hover: var(--color-night);
   --color-on-primary: #ffffff;
-  --color-accent: #a77d2d;
-  --color-border-input: #6f827a;
+  --color-night: #0f2b25;
+  --color-on-night: #f4f1ea;
+  --color-brass: #b98a2e; /* Decoration only, never text on a light surface. */
+  --color-brass-text: #8a6116;
+  --color-brass-on-night: #d4a64a;
+  --color-accent: var(--color-brass);
   --color-success: #17664b;
   --color-warning: #865000;
   --color-danger: #a32a22;
+  /* Dark planks with a warm light from above. Drawn on top of --color-night. */
+  --wood:
+    radial-gradient(90% 100% at 50% 0, color-mix(in srgb, var(--color-brass) 18%, transparent), transparent 75%),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-text) 60%, transparent) 0 2px, transparent 2px 168px),
+    repeating-linear-gradient(90.6deg, color-mix(in srgb, var(--color-on-night) 3%, transparent) 0 1px, transparent 1px 7px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -57,8 +68,11 @@ a {
   color: var(--color-primary);
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-primary);
+:focus-visible,
+input:focus,
+input:focus-within,
+input:has(:focus) {
+  outline: 3px solid var(--color-brass-text);
   outline-offset: 2px;
 }
 
@@ -74,18 +88,44 @@ a {
   inset-block-start: var(--space-2);
 }
 
-.site-header,
+/* Everything on the dark wood gets the lighter brass ring. */
+.site-header :focus-visible,
+.board :focus-visible {
+  outline-color: var(--color-brass-on-night);
+}
+
+.board .tag:not(.OCCUPIED) :focus-visible {
+  outline-color: var(--color-brass-text);
+}
+
+.bar-row,
 main {
   width: min(100% - 2 * var(--space-4), var(--content-width));
   margin-inline: auto;
 }
 
+main {
+  padding-block: var(--space-6) var(--space-7);
+}
+
 .site-header {
+  background: var(--color-night);
+  border-block-end: 1px solid var(--color-brass);
+  color: var(--color-on-night);
+}
+
+.site-header a,
+.site-header button.link {
+  color: inherit;
+}
+
+.bar-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  padding-block: var(--space-4);
+  gap: 0 var(--space-5);
+  padding-block: var(--space-2);
 }
 
 .brand,
@@ -97,7 +137,7 @@ button.link {
 }
 
 .brand {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -105,19 +145,25 @@ button.link {
 .brand-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .language {
   display: inline-flex;
+  font-size: 14px;
   align-items: center;
   min-height: var(--control-height);
 }
 
+nav a,
+nav button.link {
+  border-block: 3px solid transparent;
+  text-decoration: none;
+}
+
 nav a[aria-current="page"] {
-  font-weight: 700;
-  text-decoration-thickness: 3px;
+  border-block-end-color: var(--color-brass-on-night);
+  font-weight: 600;
 }
 
 .panel {
@@ -129,8 +175,10 @@ nav a[aria-current="page"] {
 
 h1 {
   margin: 0 0 var(--space-3);
-  font-size: clamp(28px, 5vw, 36px);
-  line-height: 1.3;
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .facts {
@@ -143,6 +191,7 @@ h1 {
 .facts dt {
   color: var(--color-text-muted);
   font-size: 14px;
+  font-weight: 600;
 }
 
 .facts dd {
@@ -451,7 +500,7 @@ td {
   align-items: center;
   gap: var(--space-3);
   margin: 0;
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-3);
   border-block-end: 1px solid var(--color-border);
   font-weight: 400;
 }
@@ -462,6 +511,7 @@ label.offer {
 
 label.offer:has(:checked) {
   background: var(--color-bg);
+  box-shadow: inset 0 0 0 2px var(--color-brass);
 }
 
 .offer input:not(.quantity) {
@@ -478,26 +528,84 @@ label.offer:has(:checked) {
   gap: var(--space-3);
 }
 
+/* A free room is a key card: punched hole, room, dashed tear line, price. */
 ul.offers {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-5) var(--space-4);
 }
 
 ul.offers .offer {
+  position: relative;
   flex-direction: column;
   align-items: stretch;
-  padding: var(--space-4);
+  gap: var(--space-4);
+  padding: var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
+  border-radius: 28px var(--radius-panel) var(--radius-panel) var(--radius-panel);
+  background: var(--color-surface);
+}
+
+[dir="rtl"] ul.offers .offer {
+  border-radius: var(--radius-panel) 28px var(--radius-panel) var(--radius-panel);
+}
+
+ul.offers .offer::before {
+  width: 24px;
+  height: 24px;
+  border: 4px solid var(--color-brass);
+  border-radius: 50%;
+  background: var(--color-bg);
+  content: "";
 }
 
 ul.offers .offer-text {
   flex-direction: column;
+  gap: var(--space-4);
+}
+
+ul.offers .offer-text b {
+  font-size: 22px;
+  line-height: 1.3;
 }
 
 ul.offers .amount {
+  position: relative;
+  padding-block-start: var(--space-4);
+  border-block-start: 2px dashed var(--color-border);
   text-align: start;
+  white-space: normal;
+}
+
+/* The two notches at the ends of the tear line. */
+ul.offers .amount::before,
+ul.offers .amount::after {
+  position: absolute;
+  inset-block-start: -9px;
+  width: 8px;
+  height: 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  content: "";
+}
+
+ul.offers .amount::before {
+  inset-inline-start: calc(-1 * var(--space-5) - 1px);
+  border-inline-start: 0;
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
+}
+
+ul.offers .amount::after {
+  inset-inline-end: calc(-1 * var(--space-5) - 1px);
+  border-inline-end: 0;
+  border-start-start-radius: 8px;
+  border-end-start-radius: 8px;
+}
+
+ul.offers .amount b {
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
 }
 
 ul.offers .button {
@@ -535,34 +643,84 @@ form + table {
   font-weight: 400;
 }
 
-/* The key rack: each room is a key tag hanging from its ring. */
+/* The key rack: each room is a key tag. Its ring hangs from a brass knob on a rail. */
 .rack {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: var(--space-5) var(--space-4);
 }
 
-.tag {
+.peg {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--space-2) var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control) var(--radius-control) var(--radius-panel) var(--radius-panel);
-  text-align: center;
+  padding-block-start: 26px;
 }
 
-.tag::before {
-  width: 14px;
-  height: 14px;
-  border: 3px solid var(--color-accent);
-  border-radius: 50%;
-  background: var(--color-bg);
+.peg::before,
+.peg::after,
+.tag::before,
+.tag::after {
+  position: absolute;
   content: "";
 }
 
+/* The rail. */
+.peg::before {
+  inset-block-start: 2px;
+  inset-inline: calc(var(--space-4) / -2);
+  height: 12px;
+  background: var(--color-primary);
+  border-block-end: 2px solid var(--color-text);
+}
+
+/* The knob. */
+.peg::after {
+  inset-block-start: 1px;
+  inset-inline-start: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--color-on-night), var(--color-brass-on-night) 35%, var(--color-brass));
+}
+
+.tag {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-5) var(--space-2) var(--space-3);
+  border: 2px solid transparent;
+  border-radius: 24px 24px var(--radius-control) var(--radius-control);
+  corner-shape: bevel bevel round round;
+  background: var(--color-surface);
+  background-clip: border-box;
+  color: var(--color-text);
+  text-align: center;
+  transform-origin: 50% -20px;
+}
+
+/* The hole, and the ring through it. */
+.tag::after {
+  inset-block-start: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-night);
+}
+
+.tag::before {
+  z-index: 1;
+  inset-block-start: -22px;
+  width: 24px;
+  height: 34px;
+  border: 3px solid var(--color-brass);
+  border-radius: 50%;
+}
+
 .tag b {
-  font-size: 28px;
+  font-size: 32px;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 
@@ -575,32 +733,61 @@ form + table {
   font-size: 14px;
 }
 
+/* The key is with the guest: a dark tag, easy to tell from the ivory ones. */
 .tag.OCCUPIED {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+  border-color: var(--color-brass-on-night);
+  background: var(--color-night);
 }
 
 .tag.OCCUPIED,
-.tag.OCCUPIED small {
-  color: var(--color-on-primary);
-}
-
+.tag.OCCUPIED small,
 .tag.OCCUPIED a {
-  color: inherit;
+  color: var(--color-on-night);
 }
 
-.tag.OCCUPIED :focus-visible {
-  outline-color: var(--color-on-primary);
+.tag.NEEDS_CLEANING {
+  border-color: var(--color-surface);
+  background: linear-gradient(var(--color-warning) 0 22px, var(--color-surface) 22px) border-box;
+}
+
+.tag.OUT_OF_SERVICE {
+  border: 2px dashed var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
 }
 
 .tag form {
   width: 100%;
-  margin-block-start: var(--space-2);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
 }
 
 .tag button {
   width: 100%;
   padding-inline: var(--space-2);
+}
+
+.board {
+  margin-block-start: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--wood) var(--color-night);
+  color: var(--color-on-night);
+  overflow: clip;
+}
+
+/* The last piece of rail runs to the edge of the board. */
+.board .peg:last-child::before {
+  inset-inline-end: -100vw;
+}
+
+.floor + .floor {
+  margin-block-start: var(--space-6);
+}
+
+.floor h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--color-brass-on-night);
+  font-size: 18px;
 }
 
 .today {
@@ -700,6 +887,10 @@ div.offer {
   padding-inline-start: var(--space-5);
 }
 
+td a,
+dd a,
+.auth p a,
+.tag b a,
 .actions a,
 .requests a,
 section > p > a:only-child,
@@ -710,20 +901,34 @@ summary {
   min-height: var(--control-height);
 }
 
+/* As tall as a finger needs, without making the row taller. */
+td a,
+dd a,
+.auth p a,
+.tag b a {
+  margin-block: -9px;
+}
+
 summary {
   color: var(--color-primary);
   text-decoration: underline;
   cursor: pointer;
 }
 
-.tag.OUT_OF_SERVICE {
-  border-style: dashed;
+/* The stay in one strip; opening it shows the form. */
+.stay-edit {
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--color-brass);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
 }
 
 .stay-edit summary {
   flex-wrap: wrap;
   gap: 0 var(--space-2);
   color: inherit;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -732,14 +937,215 @@ summary {
   text-decoration: underline;
 }
 
+/* Front page: the wall behind the desk, as wide as the window. */
+body:has(.hero) {
+  --content-width: 1120px;
+}
+
+main:has(> .hero) {
+  width: auto;
+  padding-block-start: 0;
+}
+
+.hero {
+  background: var(--wood) var(--color-night);
+  color: var(--color-on-night);
+}
+
+.hero-row,
+.home-facts {
+  width: min(100% - 2 * var(--space-4), var(--content-width));
+  margin-inline: auto;
+}
+
+.hero-row {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+}
+
+.hero h1 {
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1.2;
+}
+
+.hero p {
+  margin: 0;
+}
+
 .hero-keys {
-  grid-template-columns: repeat(3, 72px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  max-width: 640px;
+  margin: var(--space-5) 0 0;
+  padding: 0 var(--space-2);
+  list-style: none;
+}
+
+.hero-keys .tag {
+  min-height: clamp(92px, 11vw, 148px);
   justify-content: center;
-  margin-block-end: var(--space-4);
+  padding-inline: 0;
+}
+
+.hero-keys b {
+  font-size: clamp(22px, 3.4vw, 44px);
+}
+
+/* The back of a tag. */
+.hero-keys .flipped {
+  background: var(--color-brass-on-night);
+  color: var(--color-night);
+}
+
+.hero-keys .flipped b {
+  font-size: clamp(14px, 1.9vw, 24px);
+}
+
+.home-search {
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text) 40%, transparent);
+  color: var(--color-text);
+}
+
+.home-search h2 {
+  margin: 0;
+}
+
+.home-search .stay-form {
+  margin-block-end: 0;
+}
+
+.home-facts .facts {
+  margin-block: var(--space-6) var(--space-5);
+}
+
+.home-facts .facts {
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  overflow-wrap: anywhere;
+}
+
+.home-facts .facts > div {
+  padding-block-start: var(--space-3);
+  border-block-start: 2px solid var(--color-brass);
+}
+
+/* A hotel folio: stamped number, dotted lines, torn lower edge. */
+.folio {
+  padding-block-end: var(--space-7);
+  border-block-end: 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / 20px 100%;
+}
+
+/* Follows the torn edge, which a border cannot. */
+main:has(> .folio) {
+  filter: drop-shadow(0 1px 0 var(--color-brass));
+}
+
+.folio th,
+.folio td {
+  border-block-end: 2px dotted var(--color-border);
+}
+
+.folio tfoot tr:first-child > * {
+  padding-block-start: var(--space-4);
+}
+
+.folio .total td {
+  font-size: 22px;
+}
+
+.folio .total > * {
+  vertical-align: baseline;
+}
+
+.folio h1 span {
+  display: block;
+  margin-block-end: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.stamp {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: 4px double var(--color-brass);
+  border-radius: 8px;
+  color: var(--color-brass-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  transform: rotate(-2deg);
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+/* Signing in: one big key tag on the wall. */
+body:has(.auth) {
+  min-height: 100vh;
+  background: var(--wood) var(--color-night);
+}
+
+.auth {
+  position: relative;
+  margin-block-start: var(--space-6);
+  padding-block-start: 72px;
+  border: 0;
+  border-radius: 64px 64px var(--radius-panel) var(--radius-panel);
+  corner-shape: bevel bevel round round;
+}
+
+.auth h1 {
+  text-align: center;
+}
+
+.auth::before,
+.auth::after {
+  position: absolute;
+  inset-inline-start: 50%;
+  border-radius: 50%;
+  content: "";
+}
+
+.auth::after {
+  inset-block-start: 20px;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: -14px;
+  background: var(--color-night);
+}
+
+.auth::before {
+  z-index: 1;
+  inset-block-start: -36px;
+  width: 52px;
+  height: 72px;
+  margin-inline-start: -26px;
+  border: 5px solid var(--color-brass);
+}
+
+.empty {
+  max-width: 480px;
+  padding-block: var(--space-5);
+}
+
+.art {
+  width: 120px;
+  height: 88px;
+  color: var(--color-brass);
 }
 
 /* Reception's room board and long lists use more of a wide screen. */
-body:has(.rack:not(.hero-keys), .filters) {
+body:has(.rack, .filters) {
   --content-width: 1200px;
 }
 
@@ -753,19 +1159,38 @@ body:has(.rack:not(.hero-keys), .filters) {
   label.offer:hover {
     background: var(--color-bg);
   }
+
+  button.danger:hover {
+    background: color-mix(in srgb, var(--color-danger), var(--color-text) 25%);
+  }
+
+  .site-header a:hover,
+  .site-header button.link:hover {
+    color: var(--color-brass-on-night);
+  }
+
+  ul.offers .offer:hover {
+    border-color: var(--color-brass);
+    box-shadow: 0 0 0 1px var(--color-brass);
+  }
 }
 
 @media (min-width: 1024px) {
-  .home {
-    display: grid;
-    grid-template-columns: 1fr 360px;
-    gap: 0 var(--space-6);
-    align-items: start;
+  .hero-row {
+    grid-template-columns: 1fr 380px;
+    gap: var(--space-7);
+    align-items: center;
+    padding-block: 72px;
   }
 
-  .home-search {
-    grid-row: 1 / span 2;
-    grid-column: 2;
+  .hero-text:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .floor {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    align-items: center;
   }
 }
 
@@ -794,6 +1219,10 @@ body:has(.rack:not(.hero-keys), .filters) {
     overflow-wrap: anywhere;
   }
 
+  td a {
+    margin-block: 0;
+  }
+
   .cell-label {
     display: inline;
   }
@@ -806,13 +1235,203 @@ body:has(.rack:not(.hero-keys), .filters) {
     flex: 1 1 100%;
   }
 
+  .board {
+    margin-inline: calc(-1 * var(--space-3));
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .rack {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4) var(--space-3);
+  }
+
+  .hero-keys {
+    gap: var(--space-2);
+  }
+
+  label.offer .offer-text {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  label.offer .amount {
+    text-align: start;
+    white-space: normal;
+  }
+
   nav {
     gap: 0 var(--space-3);
     font-size: 14px;
   }
 }
 
+/* All motion is here, so asking the device for less motion switches all of it off. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: header;
+  }
+
+  .brand {
+    view-transition-name: brand;
+  }
+
+  ::view-transition-old(root) {
+    animation: leave 250ms var(--ease) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: arrive 450ms var(--ease) both;
+  }
+
+  button,
+  .button {
+    transition:
+      background-color 150ms var(--ease),
+      transform 150ms var(--ease);
+  }
+
+  button:active,
+  .button:active {
+    transform: scale(0.98);
+  }
+
+  ul.offers .offer {
+    transition:
+      border-color 250ms var(--ease),
+      transform 250ms var(--ease);
+  }
+
+  /* One after another, for the first ten only. */
+  ul.offers .offer:nth-child(-n + 10),
+  .rack .peg:nth-child(-n + 10) {
+    animation: enter 450ms var(--ease) backwards;
+  }
+
+  :is(.offers, .rack, .hero-keys) > :nth-child(2) {
+    --wait: 40ms;
+  }
+
+  :is(.offers, .rack, .hero-keys) > :nth-child(3) {
+    --wait: 80ms;
+  }
+
+  :is(.offers, .rack, .hero-keys) > :nth-child(4) {
+    --wait: 120ms;
+  }
+
+  :is(.offers, .rack) > :nth-child(5) {
+    --wait: 160ms;
+  }
+
+  :is(.offers, .rack) > :nth-child(6) {
+    --wait: 200ms;
+  }
+
+  :is(.offers, .rack) > :nth-child(7) {
+    --wait: 240ms;
+  }
+
+  :is(.offers, .rack) > :nth-child(8) {
+    --wait: 280ms;
+  }
+
+  :is(.offers, .rack) > :nth-child(9) {
+    --wait: 320ms;
+  }
+
+  :is(.offers, .rack) > :nth-child(10) {
+    --wait: 360ms;
+  }
+
+  ul.offers .offer,
+  .rack .peg {
+    animation-delay: var(--wait, 0ms);
+  }
+
+  /* The keys were just hung up: one swing, then still. */
+  .hero-keys .tag {
+    animation: hang 1200ms ease-out calc(var(--wait, 0ms) * 3) backwards;
+  }
+
+  @media (hover: hover) {
+    ul.offers .offer:hover {
+      transform: translateY(-4px);
+    }
+
+    .rack .peg:hover .tag {
+      animation: nudge 450ms ease-out;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .home-facts .facts > div {
+      animation: enter linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes hang {
+  0% {
+    transform: rotate(6deg);
+  }
+
+  35% {
+    transform: rotate(-3deg);
+  }
+
+  65% {
+    transform: rotate(1.5deg);
+  }
+
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes nudge {
+  30% {
+    transform: rotate(2deg);
+  }
+
+  65% {
+    transform: rotate(-1deg);
+  }
+}
+
 @media print {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+
   .site-header,
   .no-print {
     display: none;
@@ -825,5 +1444,10 @@ body:has(.rack:not(.hero-keys), .filters) {
   .panel {
     padding: 0;
     border: 0;
+    mask: none;
+  }
+
+  main:has(> .folio) {
+    filter: none;
   }
 }

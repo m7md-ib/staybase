@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{login.title}, ~{::section})}">
 <body>
-<section class="panel narrow">
+<section class="panel narrow auth">
   <h1 th:text="#{login.title}">Log in</h1>
   <p class="message bad" role="alert" th:if="${param.error}" th:text="#{login.error}">Error</p>
   <p class="message" role="status" th:if="${param.expired}" th:text="#{login.expired}">Expired</p>

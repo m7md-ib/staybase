@@ -11,7 +11,7 @@
     <a th:href="@{/manage/room-types}" th:text="#{type.title}">Room types</a>
   </p>
   <p th:if="${noTypes}" th:text="#{rooms.notypes}">Add a type first</p>
-  <p th:if="${!noTypes and rooms.isEmpty()}" th:text="#{rooms.empty}">No rooms</p>
+  <th:block th:if="${!noTypes and rooms.isEmpty()}"><div th:replace="~{art :: empty('key', #{rooms.empty}, null, null)}"></div></th:block>
   <table th:unless="${rooms.isEmpty()}">
     <thead><tr>
       <th scope="col" th:text="#{room.number}">Number</th><th scope="col" th:text="#{room.type}">Type</th>

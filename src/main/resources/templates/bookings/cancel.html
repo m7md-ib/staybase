@@ -4,7 +4,7 @@
 <section class="panel">
   <h1 th:text="#{booking.cancel}">Cancel booking</h1>
   <dl class="facts" th:with="r=${booking.reservation}">
-    <div><dt th:text="#{booking.status}">Status</dt><dd th:class="'status ' + ${r.status}" th:text="#{'booking.status.' + ${r.status}}">Confirmed</dd></div>
+    <div><dt th:text="#{booking.status}">Status</dt><dd><span th:class="'chip status ' + ${r.status}" th:text="#{'booking.status.' + ${r.status}}">Confirmed</span></dd></div>
     <div><dt th:text="#{stay.checkin}">Check-in</dt><dd><bdi th:text="${#temporals.format(r.checkInDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <bdi dir="ltr" th:text="${hotel.checkInTime}">14:00</bdi></dd></div>
     <div><dt th:text="#{stay.checkout}">Check-out</dt><dd><bdi th:text="${#temporals.format(r.checkOutDate, 'd MMM yyyy', #locale)}">1 Jul 2027</bdi> <bdi dir="ltr" th:text="${hotel.checkOutTime}">12:00</bdi></dd></div>
     <div><dt th:text="#{check.room}">Room</dt><dd><bdi th:text="${r.room.roomType.name(#locale)}">Double</bdi>

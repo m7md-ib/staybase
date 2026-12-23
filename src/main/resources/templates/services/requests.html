@@ -4,7 +4,7 @@
 <section class="panel">
   <h1 th:text="#{request.list}">Requests</h1>
   <p th:replace="~{services/parts :: changed(${alerts})}"></p>
-  <p th:if="${open.isEmpty()}" th:text="#{request.none}">No open requests</p>
+  <th:block th:if="${open.isEmpty()}"><div th:replace="~{art :: empty('bell', #{request.none}, @{/desk}, #{desk.title})}"></div></th:block>
   <ul class="requests">
     <li th:each="request : ${open}">
       <h2><span th:text="#{check.room}">Room</span> <bdi dir="ltr" th:text="${request.roomNumber}">101</bdi></h2>

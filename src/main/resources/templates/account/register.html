@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{register.title}, ~{::section})}">
 <body>
-<section class="panel narrow">
+<section class="panel narrow auth">
   <h1 th:text="#{register.title}">Create account</h1>
   <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
     <p th:replace="~{fields :: summary}"></p>

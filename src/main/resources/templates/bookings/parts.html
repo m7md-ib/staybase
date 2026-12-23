@@ -99,6 +99,7 @@
     <th:block th:if="${numbers}"><bdi dir="ltr" th:text="${offer.room.roomNumber}">101</bdi></th:block><br>
     <small th:text="#{room.capacity.upto(${offer.room.capacity})}">Up to 2 guests</small></span>
   <span class="amount"><b><bdi dir="ltr" th:text="${hotel.money(offer.price.total)}">132.00 USD</bdi></b><br>
-    <small th:text="#{stay.total(${offer.price.nights.size()})}">With tax, 2 nights</small></span>
+    <small th:text="#{stay.total(${offer.price.nights.size()})}">With tax, 2 nights</small><br>
+    <small><span th:text="#{stay.nightly}">Per night before tax:</span> <bdi dir="ltr" th:text="${hotel.money(#aggregates.avg(offer.price.nights.![price]))}">60.00 USD</bdi></small></span>
 </span>
 </html>

@@ -1,20 +1,21 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{search.title}, ~{::section})}">
 <body>
-<section class="panel">
+<section class="open">
   <h1 th:text="#{search.title}">Find a room</h1>
   <th:block th:if="${offers == null or offers.isEmpty()}">
-    <form th:replace="~{bookings/parts :: stay(@{/search})}"></form>
+    <div class="panel"><form th:replace="~{bookings/parts :: stay(@{/search})}"></form></div>
   </th:block>
   <details class="stay-edit" th:unless="${offers == null or offers.isEmpty()}">
     <summary><bdi th:text="${#temporals.format(form.checkIn, 'd MMM yyyy', #locale)}">1 Jul</bdi> –
       <bdi th:text="${#temporals.format(form.checkOut, 'd MMM yyyy', #locale)}">3 Jul</bdi> ·
+      <span th:text="#{stay.nights(${offers[0].price.nights.size()})}">2 nights</span> ·
       <span th:text="#{stay.guests(${form.guests})}">2 guests</span> · <span class="edit" th:text="#{form.edit}">Edit</span></summary>
     <form th:replace="~{bookings/parts :: stay(@{/search})}"></form>
   </details>
   <th:block th:if="${offers != null}">
-    <h2 th:text="#{search.result}">Free rooms</h2>
-    <p role="status" th:if="${offers.isEmpty()}" th:text="#{stay.none}">No free rooms</p>
+    <h2 th:unless="${offers.isEmpty()}" th:text="#{search.result}">Free rooms</h2>
+    <th:block th:if="${offers.isEmpty()}"><div th:replace="~{art :: empty('key', #{stay.none}, null, null)}"></div></th:block>
     <ul class="offers" th:object="${form}" th:unless="${offers.isEmpty()}">
       <li class="offer" th:each="offer : ${offers}">
         <span th:replace="~{bookings/parts :: offer(${offer}, false)}">Room</span>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{reset.new.title}, ~{::section})}">
 <body>
-<section class="panel narrow">
+<section class="panel narrow auth">
   <h1 th:text="#{reset.new.title}">Choose a password</h1>
   <th:block th:unless="${usable}">
     <p class="message bad" role="alert" th:text="#{reset.invalid}">Invalid link</p>

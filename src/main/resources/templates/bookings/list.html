@@ -14,8 +14,8 @@
       </select></div>
     <button class="secondary" th:text="#{bookings.filter.apply}">Filter</button>
   </form>
-  <p th:if="${bookings.isEmpty()}" th:text="${statuses == null} ? #{bookings.empty} : #{bookings.none}">No bookings</p>
-  <p th:if="${statuses == null and bookings.isEmpty()}"><a class="button" th:href="@{/search}" th:text="#{search.title}">Find a room</a></p>
+  <th:block th:if="${statuses == null and bookings.isEmpty()}"><div th:replace="~{art :: empty('key', #{bookings.empty}, @{/search}, #{search.title})}"></div></th:block>
+  <th:block th:if="${statuses != null and bookings.isEmpty()}"><div th:replace="~{art :: empty('key', #{bookings.none}, @{${base}}, #{bookings.filter.clear})}"></div></th:block>
   <table th:unless="${bookings.isEmpty()}">
     <thead><tr>
       <th scope="col" th:text="#{booking.number}">Number</th>

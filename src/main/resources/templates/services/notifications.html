@@ -4,7 +4,7 @@
 <section class="panel">
   <h1 th:text="#{notification.title}">Notifications</h1>
   <p th:replace="~{services/parts :: changed(0)}"></p>
-  <p th:if="${notifications.isEmpty()}" th:text="#{notification.none}">Nothing yet</p>
+  <th:block th:if="${notifications.isEmpty()}"><div th:replace="~{art :: empty('bell', #{notification.none}, @{/bookings}, #{nav.home.GUEST})}"></div></th:block>
   <ul class="requests">
     <li th:each="note : ${notifications}" th:class="${note.unread} ? 'unread'">
       <p><b th:if="${note.unread}" th:text="#{notification.new}">New</b>

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{invoice.title}, ~{::section})}">
 <body>
-<section class="panel">
+<section class="panel folio">
   <p class="message good no-print" role="status" th:if="${param.left}" th:text="#{checkout.done}">Checked out</p>
   <p class="message bad no-print" role="alert" th:if="${base == '/desk/bookings' and ledger.excess.signum() > 0}"
      th:text="#{payment.refund.due(${hotel.money(ledger.excess)})}">Give back</p>
   <h1 th:text="#{invoice.title}">Invoice</h1>
   <p><b><bdi th:text="${hotel.name}">StayBase</bdi></b><br><bdi th:text="${hotel.location}">Address</bdi></p>
   <dl class="facts">
-    <div><dt th:text="#{invoice.number}">Invoice number</dt><dd><bdi dir="ltr" th:text="${invoice.number}">INV-1</bdi></dd></div>
+    <div><dt th:text="#{invoice.number}">Invoice number</dt><dd><bdi dir="ltr" class="stamp" th:text="${invoice.number}">INV-1</bdi></dd></div>
     <div><dt th:text="#{payment.date}">Date</dt><dd><bdi th:text="${#temporals.format(invoice.issuedAt.atZone(hotel.timeZone), 'd MMM yyyy', #locale)}">1 Jul</bdi></dd></div>
   </dl>
   <dl th:replace="~{bookings/parts :: who(${reservation}, ${base != '/bookings'})}"></dl>
