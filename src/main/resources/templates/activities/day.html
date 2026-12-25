@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{activity.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{activity.title}">Activities</h1>
+  <p><b th:text="${#temporals.format(day, 'EEEE d MMM yyyy', #locale)}">Sunday 1 Jul</b></p>
+  <p class="actions">
+    <a th:href="@{/desk/activities(day=${day.minusDays(1)})}" th:text="#{activity.previous}">Day before</a>
+    <a th:href="@{/desk/activities}" th:text="#{shift.today}">Today</a>
+    <a th:href="@{/desk/activities(day=${day.plusDays(1)})}" th:text="#{activity.next}">Next day</a>
+  </p>
+  <p class="hint" th:text="#{activity.desk.hint}">Open the booking to add someone</p>
+  <p th:if="${sessions.isEmpty()}" th:text="#{activity.none.day}">Nothing on this day</p>
+  <ul class="requests"><li th:each="slot : ${sessions}" th:with="list=${people.get(slot.id)}">
+    <h2><bdi th:text="${slot.names.in(#locale)}">Pool</bdi></h2>
+    <p><bdi th:replace="~{activities/stay :: hours(${slot.startsAt}, ${slot.endsAt})}"></bdi></p>
+    <p><span th:text="#{activity.taken(${slot.taken},${slot.capacity})}">3 of 10 places</span>
+      <span class="status CANCELLED" th:unless="${slot.open}" th:text="#{activity.session.closed}">Closed</span></p>
+    <ul th:if="${list != null}"><li th:each="place : ${list}">
+      <a th:href="@{/desk/bookings/{n}/activities(n=${place.bookingNumber})}"><span th:text="#{check.room}">Room</span> <bdi dir="ltr" th:text="${place.roomNumber}">101</bdi> · <bdi th:text="${place.guestName}">Name</bdi></a> × <span th:text="${place.people}">2</span></li></ul>
+  </li></ul>
+</section>
+</body>
+</html>

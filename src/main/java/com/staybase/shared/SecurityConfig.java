@@ -38,6 +38,8 @@ public class SecurityConfig {
                                         "/",
                                         "/search",
                                         "/register",
+                                        // Dishes, opened from a printed QR code.
+                                        "/menu/**",
                                         "/login",
                                         "/reset-password/**",
                                         "/css/**",

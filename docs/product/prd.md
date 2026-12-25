@@ -116,6 +116,13 @@ Built milestone by milestone, see `docs/plan.md`.
 - D20 **[A]** "Reserved" on the board is worked out, not stored: the room is available and its guest arrives today, or is
   late with booked nights left. The room log keeps who cleaned or repaired a room and when; entries are never changed.
   Taking a room out of service needs a reason, and a recorded repair needs a note.
+- D21 **[A]** Gym, pool, spa and tours are booked during the stay, by the guest or by reception, for sessions before the
+  check-out time and for at most as many people as the booking has. The price is per person, before tax, and is added to
+  the bill at once. Guests cancel up to 2 hours before the start, reception until the start; later the place is charged.
+  Check-out waits until activities still to come are cancelled.
+- D22 **[A]** Food and other services sent in one form become two orders, because the kitchen finishes one and reception
+  the other. The kitchen page shows allergies and diet, but no names. A dish's QR code opens its public page; ordering
+  needs a login.
 
 Reservation states: Pending Payment, Confirmed, Checked In, Checked Out, Cancelled, Expired,
 No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service. The board also shows
@@ -152,11 +159,11 @@ All but several hotels are now planned for the second release (`docs/plan.md`).
 | Item (from the presentation) | Reason |
 |---|---|
 | Salaries, schedules, evaluations | A separate HR system; absent from the SRS. Added in M11 |
-| Gym, pool, spa, tours | Needs its own scheduling; absent from the SRS |
+| Gym, pool, spa, tours | Needs its own scheduling; absent from the SRS. Added in M13 |
 | Reviews and guest preferences | Useful, but not needed for a full stay. Added in M10 |
 | Several hotels | Affects every table and permission; the SRS describes one |
 | Cleaning and maintenance log, reserved rooms | From slide 8; absent from the SRS. Added in M12 |
-| Food QR codes | Purpose not explained in either file |
+| Food QR codes | Purpose not explained in either file. Added in M13: a code opens the page of its dish |
 
 Not planned: native mobile apps, real card charges, booking-site integrations.
 

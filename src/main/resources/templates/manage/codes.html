@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{codes.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{codes.title}">QR codes of the dishes</h1>
+  <p class="no-print" th:text="#{codes.hint}">Print and cut</p>
+  <p class="message no-print" th:if="${onlyHere}"><span th:text="#{codes.local}">Phones cannot open this address</span> <bdi dir="ltr" th:text="${address}">http://localhost</bdi></p>
+  <p th:if="${dishes.isEmpty()}" th:text="#{menu.none}">Nothing offered</p>
+  <p class="no-print" th:unless="${dishes.isEmpty()}"><button class="secondary" type="button" data-print th:text="#{invoice.print}">Print</button></p>
+  <ul class="codes"><li th:each="dish : ${dishes}">
+    <img width="180" height="180" th:src="@{/menu/{id}/qr(id=${dish.id})}" th:alt="#{codes.alt(${dish.names.in(#locale)})}">
+    <b><bdi lang="ar" dir="rtl" th:text="${dish.names.ar}">شاي</bdi></b>
+    <bdi lang="en" dir="ltr" th:text="${dish.names.en}">Tea</bdi>
+  </li></ul>
+  <p class="no-print"><a th:href="@{/manage/services}" th:text="#{activity.back.services}">Back to services</a></p>
+</section>
+</body>
+</html>

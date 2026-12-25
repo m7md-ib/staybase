@@ -88,6 +88,22 @@ public class RequestController {
         return "redirect:/desk/requests";
     }
 
+    /** The same orders as the kitchen sees them: what to cook, for which room, and what the guest must not eat. */
+    @GetMapping("/desk/kitchen")
+    public String kitchen(@AuthenticationPrincipal SignedInUser user, Model model) {
+        model.addAttribute("alerts", requests.alerts(user));
+        model.addAttribute("orders", requests.kitchen());
+        model.addAttribute("hotel", hotels.get());
+        return "services/kitchen";
+    }
+
+    @PostMapping("/desk/kitchen/{id}/status")
+    public String setKitchenStatus(
+            @PathVariable long id, @RequestParam RequestStatus status, @AuthenticationPrincipal SignedInUser user) {
+        requests.setStatus(id, status, user);
+        return "redirect:/desk/kitchen";
+    }
+
     @GetMapping("/notifications")
     public String notifications(@AuthenticationPrincipal SignedInUser user, Locale locale, Model model) {
         model.addAttribute("notifications", requests.readNotifications(user, locale));

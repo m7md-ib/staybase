@@ -46,17 +46,16 @@ class RequestRepository {
                 > 0;
     }
 
-    void add(Long reservationId, OrderForm form, Map<ServiceItem, Integer> ordered) {
+    void add(Long reservationId, String key, String note, Map<ServiceItem, Integer> ordered) {
         jdbc.sql("""
                         INSERT INTO service_request (reservation_id, request_key, note, created_at)
                         VALUES (?, ?, ?, UTC_TIMESTAMP(6))
-                        """).params(reservationId, form.getKey(), form.getNote()).update();
-        ordered.forEach((item, quantity) -> jdbc.sql("""
+                        """).params(reservationId, key, note).update();
+        ordered.forEach((item, quantity) ->
+                jdbc.sql("""
                         INSERT INTO service_request_item (service_request_id, service_item_id, quantity, unit_price)
                         SELECT id, ?, ?, ? FROM service_request WHERE request_key = ?
-                        """)
-                .params(item.id(), quantity, item.price(), form.getKey())
-                .update());
+                        """).params(item.id(), quantity, item.price(), key).update());
     }
 
     Optional<State> state(long id) {

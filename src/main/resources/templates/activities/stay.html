@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{activity.title}, ~{::section})}">
+<body>
+<section class="panel" th:with="url=${base + '/' + reservation.bookingNumber}">
+  <h1 th:text="#{activity.title}">Activities</h1>
+  <p class="message good" role="status" th:if="${param.booked}" th:text="#{activity.booked}">Booked</p>
+  <p class="message good" role="status" th:if="${param.cancelled}" th:text="#{activity.cancelled}">Cancelled</p>
+  <p class="message bad" role="alert" th:if="${param.late}" th:text="#{activity.late}">Too late</p>
+  <p><span th:text="#{check.room}">Room</span> <b><bdi dir="ltr" th:text="${reservation.room.roomNumber}">101</bdi></b> ·
+    <bdi th:text="${reservation.guest.fullName}">Name</bdi></p>
+
+  <th:block th:unless="${booked.isEmpty()}">
+    <h2 th:text="#{activity.mine}">Booked for this stay</h2>
+    <ul class="requests"><li th:each="place : ${booked}">
+      <p><span th:if="${place.cancelled}" class="status CANCELLED" th:text="#{request.status.CANCELLED}">Cancelled</span> <b><bdi th:text="${place.names.in(#locale)}">Pool</bdi></b></p>
+      <p><bdi th:text="${#temporals.format(place.startsAt, 'EEEE d MMM', #locale)}">Sunday 1 Jul</bdi> <bdi th:replace="~{:: hours(${place.startsAt}, ${place.endsAt})}"></bdi></p>
+      <p><span th:text="#{activity.people} + ': ' + ${place.people}">People: 2</span>
+        <th:block th:if="${place.unitPrice.signum() > 0}"> · <bdi dir="ltr" th:text="${hotel.money(place.total())}">24.00</bdi></th:block></p>
+      <form th:if="${place.cancellable(now, byReception)}" th:action="@{${url + '/activities/' + place.id + '/cancel'}}" method="post">
+        <button class="link"><span th:text="#{activity.cancel}">Cancel</span> <span class="visually-hidden" th:text="${place.names.in(#locale)}">Pool</span></button>
+      </form>
+    </li></ul>
+  </th:block>
+
+  <h2 th:text="#{activity.offered}">Book a place</h2>
+  <th:block th:object="${form}"><p class="message bad" role="alert" th:if="${#fields.hasErrors('sessionId')}" th:text="${#fields.errors('sessionId')[0]}">Error</p></th:block>
+  <p th:if="${days.isEmpty()}" th:text="#{activity.nothing}">Nothing before the check-out</p>
+  <form th:unless="${days.isEmpty()}" th:action="@{${url + '/activities'}}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <input type="hidden" name="key" th:value="*{key}">
+    <p class="hint" th:text="#{activity.hint}">Added to the bill</p>
+    <fieldset class="offers" th:each="day : ${days}">
+      <legend th:text="${#temporals.format(day.key, 'EEEE d MMM', #locale)}">Sunday 1 Jul</legend>
+      <label class="offer" th:each="slot : ${day.value}">
+        <input type="radio" name="sessionId" th:value="${slot.id}" th:disabled="${slot.left() == 0}" th:checked="${form.sessionId == slot.id}">
+        <span class="offer-text">
+          <span><b><bdi th:text="${slot.names.in(#locale)}">Pool</bdi></b> <bdi th:replace="~{:: hours(${slot.startsAt}, ${slot.endsAt})}"></bdi>
+            <small th:if="${slot.details.inAny(#locale)}"><br><bdi th:text="${slot.details.inAny(#locale)}">Heated</bdi></small></span>
+          <span class="amount"><bdi dir="ltr" th:if="${slot.price.signum() > 0}" th:text="${hotel.money(slot.price)}">12.00</bdi>
+            <span th:unless="${slot.price.signum() > 0}" th:text="#{service.free}">Free</span><br>
+            <small th:text="${slot.left() == 0} ? #{activity.none.left} : #{activity.left(${slot.left()})}">3 places left</small></span>
+        </span>
+      </label>
+    </fieldset>
+    <div class="narrow">
+      <div th:replace="~{fields :: input('people', #{activity.people}, 'number', 'off', #{activity.people.hint(${reservation.guestCount})})}"></div>
+      <button class="primary" th:text="#{activity.book}">Book</button>
+    </div>
+  </form>
+  <p><a th:href="@{${url}}" th:text="#{invoice.back}">Back to the booking</a></p>
+</section>
+<bdi th:fragment="hours(from, to)" th:text="#{shift.times(${from.toLocalTime().toString()},${to.toLocalTime().toString()})}">from 16:00 to 17:00</bdi>
+</body>
+</html>

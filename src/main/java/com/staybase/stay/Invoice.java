@@ -20,7 +20,8 @@ public record Invoice(
 
     public enum Kind {
         ROOM,
-        SERVICE
+        SERVICE,
+        ACTIVITY
     }
 
     /** @param description the same for readers of both languages: room number and nights, or both names of a service */
@@ -38,7 +39,7 @@ public record Invoice(
                 roomLines(reservation.getRoom().getRoomNumber(), booking.price().nights());
         services.charges()
                 .forEach(charge -> lines.add(new Line(
-                        Kind.SERVICE,
+                        charge.kind() == ServiceBill.Kind.ACTIVITY ? Kind.ACTIVITY : Kind.SERVICE,
                         charge.names().en() + " / " + charge.names().ar(),
                         charge.quantity(),
                         charge.unitPrice())));

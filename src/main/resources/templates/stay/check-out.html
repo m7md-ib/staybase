@@ -10,11 +10,15 @@
     <p class="message bad" role="alert" th:text="#{checkout.requests(${openRequests})}">Finish orders first</p>
     <p class="actions"><a class="button" th:href="@{/desk/requests}" th:text="#{request.list}">Requests</a></p>
   </th:block>
+  <th:block th:if="${openActivities > 0}">
+    <p class="message bad" role="alert" th:text="#{checkout.activities(${openActivities})}">Cancel activities first</p>
+    <p class="actions"><a class="button" th:href="@{/desk/bookings/{n}/activities(n=${reservation.bookingNumber})}" th:text="#{activity.title}">Activities</a></p>
+  </th:block>
   <th:block th:if="${ledger.balance.signum() > 0}">
     <p class="message bad" role="alert" th:text="#{checkout.unpaid(${hotel.money(ledger.balance)})}">Pay first</p>
     <p class="actions"><a class="button" th:href="@{/desk/bookings/{n}/pay(n=${reservation.bookingNumber})}" th:text="#{payment.desk}">Record payment</a></p>
   </th:block>
-  <form class="narrow" th:if="${ledger.balance.signum() == 0 and openRequests == 0}" th:action="@{/desk/bookings/{n}/check-out(n=${reservation.bookingNumber})}" method="post">
+  <form class="narrow" th:if="${ledger.balance.signum() == 0 and openRequests == 0 and openActivities == 0}" th:action="@{/desk/bookings/{n}/check-out(n=${reservation.bookingNumber})}" method="post">
     <p th:text="#{checkout.info}">The room will need cleaning</p>
     <button class="primary" th:text="#{checkout.confirm}">Check out</button>
   </form>

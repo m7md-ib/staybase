@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{menu.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{menu.title}">Menu</h1>
+  <p th:if="${dishes.isEmpty()}" th:text="#{menu.none}">Nothing today</p>
+  <ul class="lines"><li th:each="dish : ${dishes}">
+    <a th:href="@{/menu/{id}(id=${dish.id})}"><bdi th:text="${dish.names.in(#locale)}">Tea</bdi></a>
+    <bdi dir="ltr" th:if="${dish.price.signum() > 0}" th:text="${hotel.money(dish.price)}">1.50</bdi>
+    <span th:unless="${dish.price.signum() > 0}" th:text="#{service.free}">Free</span>
+  </li></ul>
+  <p class="hint" th:text="#{menu.tax}">Before tax</p>
+</section>
+</body>
+</html>

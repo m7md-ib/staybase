@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{kitchen.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{kitchen.title}">Kitchen</h1>
+  <p th:replace="~{services/parts :: changed(${alerts})}"></p>
+  <th:block th:if="${orders.isEmpty()}"><div th:replace="~{art :: empty('bell', #{kitchen.none}, @{/desk/requests}, #{request.list})}"></div></th:block>
+  <ul class="requests">
+    <li th:each="request : ${orders}">
+      <h2><span th:text="#{check.room}">Room</span> <bdi dir="ltr" th:text="${request.roomNumber}">101</bdi></h2>
+      <div th:replace="~{services/parts :: request(${request})}"></div>
+      <th:block th:if="${!request.care.isEmpty()}"><dl th:replace="~{bookings/parts :: care(${request.care})}"></dl></th:block>
+      <p class="small" th:unless="${request.care.allergies}" th:text="#{kitchen.no.allergies}">No allergies on record</p>
+      <form class="actions" th:action="@{/desk/kitchen/{id}/status(id=${request.id})}" method="post">
+        <button class="secondary" name="status" value="IN_PROGRESS" th:if="${request.status.name() == 'RECEIVED'}"><span th:text="#{kitchen.start}">Start</span> <span class="visually-hidden" th:text="${request.roomNumber}">101</span></button>
+        <button class="secondary" name="status" value="COMPLETED"><span th:text="#{kitchen.finish}">Delivered</span> <span class="visually-hidden" th:text="${request.roomNumber}">101</span></button>
+      </form>
+    </li>
+  </ul>
+</section>
+</body>
+</html>

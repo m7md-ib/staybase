@@ -15,6 +15,7 @@
       <legend th:text="#{'service.category.' + ${group.key}}">Food</legend>
       <div class="offer" th:each="item : ${group.value}" th:with="field=${'item-' + item.id}">
         <label th:for="${field}"><bdi th:text="${item.names.in(#locale)}">Tea</bdi><br>
+          <small th:if="${item.details.inAny(#locale)}"><bdi th:text="${item.details.inAny(#locale)}">Black tea</bdi><br></small>
           <small th:if="${item.price.signum() > 0}"><bdi dir="ltr" th:text="${hotel.money(item.price)}">1.50 USD</bdi></small>
           <small th:unless="${item.price.signum() > 0}" th:text="#{service.free}">Free</small></label>
         <input class="quantity" type="number" inputmode="numeric" min="0" dir="ltr" th:max="${most}" th:id="${field}"

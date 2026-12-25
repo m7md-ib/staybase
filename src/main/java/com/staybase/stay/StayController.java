@@ -1,6 +1,7 @@
 package com.staybase.stay;
 
 import com.staybase.account.SignedInUser;
+import com.staybase.activity.ActivityService;
 import com.staybase.guest.GuestService;
 import com.staybase.guest.IdType;
 import com.staybase.hotel.HotelRepository;
@@ -40,6 +41,7 @@ public class StayController {
     private final PaymentService payments;
     private final GuestService guests;
     private final RequestService requests;
+    private final ActivityService activities;
     private final HotelRepository hotels;
     private final MessageSource messages;
 
@@ -49,6 +51,7 @@ public class StayController {
             PaymentService payments,
             GuestService guests,
             RequestService requests,
+            ActivityService activities,
             HotelRepository hotels,
             MessageSource messages) {
         this.stays = stays;
@@ -56,6 +59,7 @@ public class StayController {
         this.payments = payments;
         this.guests = guests;
         this.requests = requests;
+        this.activities = activities;
         this.hotels = hotels;
         this.messages = messages;
     }
@@ -109,6 +113,7 @@ public class StayController {
         model.addAttribute(
                 "early", hotels.get().today().isBefore(booking.reservation().getCheckOutDate()));
         model.addAttribute("openRequests", requests.countOpen(booking.reservation()));
+        model.addAttribute("openActivities", activities.countUpcoming(booking.reservation()));
         return "stay/check-out";
     }
 

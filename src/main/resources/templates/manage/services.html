@@ -4,6 +4,10 @@
 <section class="panel">
   <h1 th:text="#{service.title}">Services</h1>
   <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <p class="actions">
+    <a th:href="@{/manage/services/activities}" th:text="#{activity.title}">Activities</a>
+    <a th:href="@{/manage/services/codes}" th:text="#{codes.title}">QR codes</a>
+  </p>
   <p th:if="${items.isEmpty()}" th:text="#{service.empty}">No items</p>
   <table th:unless="${items.isEmpty()}">
     <thead><tr>
@@ -30,6 +34,8 @@
     <div th:replace="~{fields :: select('category', #{service.category}, ${categories})}"></div>
     <div th:replace="~{fields :: input('nameAr', #{type.ar}, 'text', 'off', null)}"></div>
     <div th:replace="~{fields :: input('nameEn', #{type.en}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: area('detailsAr', #{service.details.ar}, 500, #{service.details.hint})}"></div>
+    <div th:replace="~{fields :: area('detailsEn', #{service.details.en}, 500, null)}"></div>
     <div th:replace="~{fields :: input('price', #{service.price.in(${hotel.currency.currencyCode})}, 'number', 'off', #{service.price.hint})}"></div>
     <button class="primary" th:text="#{form.save}">Save</button>
   </form>

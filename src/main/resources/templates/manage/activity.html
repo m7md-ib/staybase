@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${activity.names.in(#locale)}, ~{::section})}">
+<body>
+<section class="panel" th:with="url=@{/manage/services/activities/{id}(id=${activity.id})}">
+  <h1><bdi th:text="${activity.names.in(#locale)}">Pool</bdi></h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <form th:action="${url + '/active'}" method="post">
+    <span th:class="${activity.active} ? 'status AVAILABLE' : 'status CANCELLED'" th:text="${activity.active} ? #{service.on} : #{service.off}">Offered</span>
+    <input type="hidden" name="value" th:value="${!activity.active}">
+    <button class="link" th:text="${activity.active} ? #{service.stop} : #{service.start}">Stop offering</button>
+  </form>
+
+  <h2 th:text="#{activity.sessions}">Sessions</h2>
+  <p th:if="${sessions.isEmpty()}" th:text="#{activity.sessions.none}">None yet</p>
+  <ul class="lines"><li th:each="slot : ${sessions}">
+    <b th:text="${#temporals.format(slot.startsAt, 'EEEE d MMM', #locale)}">Sunday 1 Jul</b>
+    <bdi th:replace="~{activities/stay :: hours(${slot.startsAt}, ${slot.endsAt})}"></bdi>
+    <span th:text="#{activity.taken(${slot.taken},${slot.capacity})}">3 of 10 places</span>
+    <span class="status CANCELLED" th:unless="${slot.open}" th:text="#{activity.session.closed}">Closed</span>
+    <form th:action="${url + '/sessions/' + slot.id + '/open'}" method="post">
+      <input type="hidden" name="value" th:value="${!slot.open}">
+      <button class="link"><span th:text="${slot.open} ? #{activity.session.close} : #{activity.session.open}">Close</span> <span class="visually-hidden" th:text="${#temporals.format(slot.startsAt, 'd MMM HH:mm', #locale)}">1 Jul</span></button>
+    </form>
+  </li></ul>
+
+  <h2 th:text="#{activity.sessions.add}">Add sessions</h2>
+  <form class="narrow" th:action="${url + '/sessions'}" th:object="${times}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <div th:replace="~{fields :: input('firstDay', #{activity.first}, 'date', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('lastDay', #{activity.last}, 'date', 'off', #{activity.last.hint})}"></div>
+    <div th:replace="~{fields :: input('start', #{shift.start}, 'time', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('end', #{shift.end}, 'time', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('capacity', #{activity.capacity}, 'number', 'off', null)}"></div>
+    <button class="primary" th:text="#{activity.sessions.add}">Add sessions</button>
+  </form>
+
+  <h2 th:text="#{activity.edit}">Edit</h2>
+  <form class="narrow" th:action="${url}" th:object="${form}" method="post" novalidate>
+    <th:block th:replace="~{manage/activities :: details}"></th:block>
+  </form>
+  <p><a th:href="@{/manage/services/activities}" th:text="#{activity.back}">Back to activities</a></p>
+</section>
+</body>
+</html>

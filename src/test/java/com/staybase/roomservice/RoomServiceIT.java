@@ -60,20 +60,23 @@ class RoomServiceIT extends HotelTestBase {
                                 .param("note", "No <b>sugar</b>")
                                 .param("key", key()))
                 .andExpect(redirectedUrl("/bookings/" + number + "/services?sent"));
-        alerts(reception, 1);
+        // The food and the cleaning are two orders, finished by different people.
+        alerts(reception, 2);
         as(reception, get("/desk/requests"))
                 .andExpect(content().string(containsString("Sara Haddad")))
                 .andExpect(content().string(containsString("Room cleaning")))
                 .andExpect(content().string(containsString("No &lt;b&gt;sugar&lt;/b&gt;")));
 
-        change(request(), "IN_PROGRESS");
+        long food = request();
+        change(food - 1, "COMPLETED");
+        change(food, "IN_PROGRESS");
         alerts(reception, 0);
-        change(request(), "COMPLETED");
-        alerts(sara, 2);
+        change(food, "COMPLETED");
+        alerts(sara, 3);
         as(sara, get("/notifications"))
                 .andExpect(content().string(containsString("We are working on your order")))
                 .andExpect(content().string(containsString("Your order is complete")))
-                .andExpect(content().string(containsString("Tea · Room cleaning")))
+                .andExpect(content().string(containsString(">Tea<")))
                 .andExpect(content().string(containsString("unread")));
         alerts(sara, 0);
         as(sara, get("/notifications")).andExpect(content().string(not(containsString("unread"))));

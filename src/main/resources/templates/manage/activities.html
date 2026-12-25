@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{activity.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{activity.title}">Activities</h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <p th:if="${activities.isEmpty()}" th:text="#{activity.empty}">No activities</p>
+  <table th:unless="${activities.isEmpty()}">
+    <thead><tr><th scope="col" th:text="#{activity.name}">Activity</th><th scope="col" th:text="#{service.category}">Kind</th>
+      <th scope="col" th:text="#{activity.price}">Price</th><th scope="col" th:text="#{room.status}">Status</th></tr></thead>
+    <tbody><tr th:each="activity : ${activities}">
+      <td><a th:href="@{/manage/services/activities/{id}(id=${activity.id})}"><bdi th:text="${activity.names.in(#locale)}">Pool</bdi></a></td>
+      <td th:text="#{'activity.kind.' + ${activity.kind}}">Pool</td>
+      <td><bdi dir="ltr" th:text="${hotel.money(activity.price)}">12.00</bdi></td>
+      <td><span th:class="${activity.active} ? 'status AVAILABLE' : 'status CANCELLED'" th:text="${activity.active} ? #{service.on} : #{service.off}">Offered</span></td>
+    </tr></tbody>
+  </table>
+  <h2 th:text="#{activity.add}">Add an activity</h2>
+  <form class="narrow" th:action="@{/manage/services/activities}" th:object="${form}" method="post" novalidate>
+    <th:block th:replace="~{:: details}"></th:block>
+  </form>
+  <p><a th:href="@{/manage/services}" th:text="#{activity.back.services}">Back to services</a></p>
+</section>
+<th:block th:fragment="details">
+  <p th:replace="~{fields :: summary}"></p>
+  <div th:replace="~{fields :: select('kind', #{service.category}, ${kinds})}"></div>
+  <div th:replace="~{fields :: input('nameAr', #{type.ar}, 'text', 'off', null)}"></div>
+  <div th:replace="~{fields :: input('nameEn', #{type.en}, 'text', 'off', null)}"></div>
+  <div th:replace="~{fields :: area('detailsAr', #{service.details.ar}, 500, null)}"></div>
+  <div th:replace="~{fields :: area('detailsEn', #{service.details.en}, 500, null)}"></div>
+  <div th:replace="~{fields :: input('price', #{activity.price.in(${hotel.currency.currencyCode})}, 'number', 'off', #{activity.price.hint})}"></div>
+  <button class="primary" th:text="#{form.save}">Save</button>
+</th:block>
+</body>
+</html>

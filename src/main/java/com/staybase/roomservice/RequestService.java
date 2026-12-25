@@ -7,10 +7,12 @@ import com.staybase.reservation.ReservationService;
 import com.staybase.reservation.ReservationStatus;
 import com.staybase.shared.NotFoundException;
 import com.staybase.shared.RuleException;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
@@ -55,7 +57,20 @@ public class RequestService {
         if (reservation.getStatus() != ReservationStatus.CHECKED_IN) {
             throw new RuleException("quantities", "request.closed");
         }
-        requests.add(reservation.getId(), form, chosen(form));
+        Map<Boolean, Map<ServiceItem, Integer>> chosen = chosen(form).entrySet().stream()
+                .collect(Collectors.partitioningBy(
+                        entry -> entry.getKey().category() == ServiceItem.Category.FOOD,
+                        Collectors.toMap(
+                                Map.Entry::getKey, Map.Entry::getValue, (one, same) -> one, LinkedHashMap::new)));
+        // The kitchen finishes the food, and reception the rest, so each part is an order of its own.
+        String key = form.getKey();
+        for (boolean food : new boolean[] {false, true}) {
+            if (!chosen.get(food).isEmpty()) {
+                requests.add(reservation.getId(), key, form.getNote(), chosen.get(food));
+                key = UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8))
+                        .toString();
+            }
+        }
     }
 
     private Map<ServiceItem, Integer> chosen(OrderForm form) {
@@ -108,6 +123,12 @@ public class RequestService {
     @Transactional(readOnly = true)
     public List<ServiceRequest> open() {
         return requests.open();
+    }
+
+    /** Open orders with something to eat, the oldest first. */
+    @Transactional(readOnly = true)
+    public List<ServiceRequest> kitchen() {
+        return requests.open().stream().filter(ServiceRequest::food).toList();
     }
 
     @Transactional(readOnly = true)

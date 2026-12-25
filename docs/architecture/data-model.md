@@ -15,6 +15,10 @@ erDiagram
   ROOM_TYPE ||--o{ ROOM : classifies
   ROOM_TYPE ||--o{ SEASONAL_RATE : "priced by"
   ROOM ||--o{ RESERVATION : "is booked in"
+  ACTIVITY ||--o{ ACTIVITY_SESSION : "takes place in"
+  ACTIVITY_SESSION ||--o{ ACTIVITY_BOOKING : "has places in"
+  RESERVATION ||--o{ ACTIVITY_BOOKING : "takes part in"
+  APP_USER ||--o{ ACTIVITY_BOOKING : enters
   ROOM ||--o{ ROOM_LOG : "cleaned or repaired"
   APP_USER ||--o{ ROOM_LOG : records
   RESERVATION ||--|{ RESERVATION_NIGHT : "consists of"
@@ -73,6 +77,23 @@ erDiagram
     int capacity
     decimal price_per_night
     enum status }
+  ACTIVITY { int id PK
+    enum kind
+    string name_en
+    string name_ar
+    decimal price }
+  ACTIVITY_SESSION { bigint id PK
+    int activity_id FK
+    datetime starts_at
+    datetime ends_at
+    int capacity
+    boolean open }
+  ACTIVITY_BOOKING { bigint id PK
+    bigint session_id FK
+    bigint reservation_id FK
+    int people
+    decimal unit_price
+    enum status }
   ROOM_LOG { bigint id PK
     int room_id FK
     enum kind
@@ -119,6 +140,10 @@ erDiagram
 Each booked night is a row in `reservation_night`, unique on room + night. If two people book the
 same room together, MySQL accepts one and rejects the other. The check-out day has no row, so the
 next guest can arrive that day.
+
+## How a session never gets too many people
+Booking places locks the session row, counts the places already taken, and only then adds the new ones. Bookings of the
+same session therefore happen one after the other. A test sends ten bookings for three places at the same moment.
 
 ## Rules enforced by the application
 Room capacity, non-overlapping seasons, the 24-hour limit, valid status changes, unpaid balance at

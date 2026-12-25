@@ -18,8 +18,9 @@ Done by the development side, not by an independent tester.
 - **Payment:** results are signed; amount and currency are compared; repeats and late results are safe.
 - **Data:** ID numbers, and since M10 allergies, encrypted with the key outside the database; logs and error pages show no personal data or internals.
 - **Employees (M11):** salaries and evaluations are only on manager pages; employees change only their own tasks.
+- **Activities and menu (M13):** guests book only for their own stay; the menu is public and shows only offered dishes.
 - **Secrets:** none in the code or in any earlier commit.
-- **Libraries:** 86 shipped libraries compared with OSV; one finding, fixed above. One Spring Boot tool file could not be matched.
+- **Libraries:** 86 shipped libraries compared with OSV; one finding, fixed above. One Spring Boot tool file could not be matched. ZXing core 3.5.4, added in M13: no known findings.
 
 ## Accepted risks
 - Registration shows that an email is already used, and addresses are not verified.

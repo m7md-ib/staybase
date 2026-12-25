@@ -37,6 +37,8 @@
           <a th:href="@{/desk/bookings}" th:aria-current="${#strings.startsWith(path, '/desk/bookings')} ? 'page'" th:text="#{bookings.all}">Bookings</a>
           <a th:href="@{/desk/guests}" th:aria-current="${#strings.startsWith(path, '/desk/guests')} ? 'page'" th:text="#{guests.title}">Guests</a>
           <a th:href="@{/desk/requests}" th:aria-current="${#strings.startsWith(path, '/desk/requests')} ? 'page'"><span th:text="#{request.list}">Requests</span> <b class="badge" th:data-alerts="@{/alerts}" hidden></b></a>
+          <a th:href="@{/desk/kitchen}" th:aria-current="${#strings.startsWith(path, '/desk/kitchen')} ? 'page'" th:text="#{kitchen.title}">Kitchen</a>
+          <a th:href="@{/desk/activities}" th:aria-current="${path == '/desk/activities'} ? 'page'" th:text="#{activity.title}">Activities</a>
           <a th:href="@{/desk/work}" th:aria-current="${path == '/desk/work'} ? 'page'" th:text="#{work.title}">My work</a>
         </th:block>
         <a th:if="${signedIn.role.name() == 'GUEST'}" th:href="@{/profile}" th:aria-current="${path == '/profile'} ? 'page'" th:text="#{profile.title}">My details</a>

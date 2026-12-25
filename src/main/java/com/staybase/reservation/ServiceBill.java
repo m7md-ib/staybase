@@ -5,10 +5,15 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-/** Room service on the bill of a stay. As with nights, prices are before tax and tax is rounded once. */
+/** Room service and activities on the bill of a stay. As with nights, prices are before tax and tax is rounded once. */
 public record ServiceBill(List<Charge> charges, BigDecimal subtotal, BigDecimal tax, BigDecimal total) {
 
-    public record Charge(Names names, int quantity, BigDecimal unitPrice) {
+    public enum Kind {
+        ORDER,
+        ACTIVITY
+    }
+
+    public record Charge(Kind kind, Names names, int quantity, BigDecimal unitPrice) {
 
         public BigDecimal total() {
             return unitPrice.multiply(BigDecimal.valueOf(quantity));

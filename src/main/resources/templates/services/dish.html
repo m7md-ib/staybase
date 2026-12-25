@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${dish.names.in(#locale)}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1><bdi th:text="${dish.names.in(#locale)}">Tea</bdi></h1>
+  <p class="quote" dir="auto" th:if="${dish.details.inAny(#locale)}" th:text="${dish.details.inAny(#locale)}">Black tea</p>
+  <p><b><bdi dir="ltr" th:if="${dish.price.signum() > 0}" th:text="${hotel.money(dish.price)}">1.50</bdi>
+    <span th:unless="${dish.price.signum() > 0}" th:text="#{service.free}">Free</span></b>
+    <span class="small" th:if="${dish.price.signum() > 0}" th:text="#{menu.tax}">Before tax</span></p>
+  <p class="message" th:text="#{menu.allergies}">Tell reception about allergies</p>
+  <p class="actions" th:if="${stay != null}"><a class="button" th:href="@{/bookings/{n}/services(n=${stay})} + '#item-' + ${dish.id}" th:text="#{menu.order}">Order to your room</a></p>
+  <p th:if="${visitor}"><span th:text="#{menu.login}">Staying with us? Log in to order.</span> <a th:href="@{/login}" th:text="#{nav.login}">Log in</a></p>
+  <p><a th:href="@{/menu}" th:text="#{menu.all}">All dishes</a></p>
+</section>
+</body>
+</html>
