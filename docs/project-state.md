@@ -4,7 +4,7 @@
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
 - **Current stage:** 5 Verify, all nine milestones approved
-- **Next step:** Only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
+- **Next step:** Approval of the second release (M10-M14, `docs/plan.md`), which adds the presentation's features. From the first release only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates

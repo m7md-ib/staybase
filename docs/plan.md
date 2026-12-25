@@ -23,3 +23,26 @@ M4 comes before M5: desk bookings need no payment. Online booking opens in M5.
 are SRS items, so cutting them needs team agreement.
 
 **Team use:** each member can own one or two milestones and explain them in the discussion.
+
+## Second release: the presentation (proposed 2026-12-25, waiting for approval)
+The team asked for everything useful in the presentation. Same rules as above: each milestone works end to end, with
+tests, both languages and the present design.
+
+| # | Milestone | From slides | Done when |
+|---|---|---|---|
+| M10 | Guests: nationality, staff notes, food preferences and allergies, stay history, reviews after check-out | 3, 6, 9, 21 | Reception sees notes, preferences and past stays; a guest reviews only their own finished stay, once |
+| M11 | Employees: job, birth date and age, monthly and annual salary, weekly shifts, tasks, evaluations | 3, 7, 20, 21 | Only the manager sees salaries and evaluations; employees see their own shifts and tasks; shifts of one person cannot overlap |
+| M12 | Rooms: cleaning and maintenance log, "reserved" on the board, guest name on the room | 3, 8 | Every cleaning and repair shows who and when; a room with an arrival today shows as reserved |
+| M13 | Food and facilities: kitchen page with allergies, QR code per dish, booking of gym, pool, spa and tours | 9, 10, 21, 23 | A slot never takes more people than its capacity, proven by a concurrency test; charges reach the invoice |
+| M14 | Hand over: daily expenses per guest, wider reports, corrected ER diagram, manual, Windows package | 3, 11, 16-24 | All tests and the browser and accessibility checks pass again |
+
+**Assumptions:** the kitchen page is opened by reception, without a new kind of account. Salaries are recorded, not paid out.
+Allergies are optional health data, seen only by the guest and reception.
+
+**Already covered:** guest details, room states, orders, cash and card payments, printed invoice, reports, and the
+"digital interface" of slide 10, which is this website.
+
+**Not copied:** errors in the slides' ER diagram (`docs/architecture/data-model.md`). One hotel stays: the slides describe
+several rooms and employees in a hotel, not a screen for several hotels.
+
+**Limit:** a phone can open a dish's QR code only when it can reach the site. The package runs on one computer only.
