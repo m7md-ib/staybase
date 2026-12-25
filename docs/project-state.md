@@ -4,7 +4,7 @@
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
 - **Current stage:** 4 Build, second release (M10-M14). The first release, M1-M9, is approved
-- **Next step:** The user reviews M11 (employees, branch `feat/m11-employees`), then M12 rooms (`docs/plan.md`). From the first release only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
+- **Next step:** M12 rooms on branch `feat/m12-rooms` (`docs/plan.md`). From the first release only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -14,7 +14,7 @@
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
 | G4 Build milestones | approved | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: approved 2026-12-24; M9: approved 2026-12-24 |
-| G3 Plan, second release | approved | 2026-12-25 | M10: approved 2026-12-25; M11: built and tested, waiting for approval |
+| G3 Plan, second release | approved | 2026-12-25 | M10: approved 2026-12-25; M11: approved 2026-12-25 |
 - Lobby redesign (CSS and templates only): approved 2026-12-24, see docs/design/system.md
 | G5 Verify | approved | 2026-12-24 | docs/quality/results.md, docs/security/review.md |
 | G6 Production deploy approval | pending | | |
