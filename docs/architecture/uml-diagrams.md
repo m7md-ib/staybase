@@ -1,0 +1,15 @@
+# UML diagrams
+
+Drawn from the requirements document and the project presentation.
+
+## Use cases
+Yellow use cases come from the requirements document, green ones from the presentation.
+
+![Use case diagram](use-case-diagram.png)
+
+## Activity: from the search to the check-out
+The normal path of an online booking, with the points where it can turn back or end early.
+
+![Activity diagram](activity-diagram.png)
+
+For slides or print, the SVG files stay sharp at any size: [use cases](use-case-diagram.svg), [activity](activity-diagram.svg).

@@ -9,7 +9,7 @@ invoice and cleaning, room service with notifications, kitchen page, dish QR cod
 guest preferences and reviews, employee shifts, tasks and evaluations, room log, expenses by day, reports and hotel
 details, in Arabic and English.
 
-[User manual (Arabic)](docs/manual/StayBase-manual-ar.pdf) · [ER diagram and tables](docs/architecture/er-diagram.md) · [Quality results](docs/quality/results.md) ·
+[User manual (Arabic)](docs/manual/StayBase-manual-ar.pdf) · [ER diagram and tables](docs/architecture/er-diagram.md) · [UML diagrams](docs/architecture/uml-diagrams.md) · [Quality results](docs/quality/results.md) ·
 [Security review](docs/security/review.md)
 
 Online payment is a simulation: the `dev` profile has a test payment page with test cards, and no real card
