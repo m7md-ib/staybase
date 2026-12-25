@@ -36,3 +36,6 @@ dev-mail/
 
 # Encryption key created by the dev profile
 dev-data/
+
+# Word lock files
+~$*
