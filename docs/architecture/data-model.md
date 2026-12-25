@@ -26,6 +26,9 @@ erDiagram
   SERVICE_REQUEST ||--|{ SERVICE_REQUEST_ITEM : contains
   SERVICE_ITEM ||--o{ SERVICE_REQUEST_ITEM : "ordered as"
   SERVICE_REQUEST ||--o{ NOTIFICATION : triggers
+  EMPLOYEE ||--o{ WORK_SHIFT : works
+  EMPLOYEE ||--o{ STAFF_TASK : "is given"
+  EMPLOYEE ||--o{ EVALUATION : receives
   HOTEL { int id PK
     string name
     decimal tax_rate
@@ -47,7 +50,22 @@ erDiagram
     string comment }
   EMPLOYEE { bigint user_id PK,FK
     string first_name
-    string last_name }
+    string last_name
+    string job_title
+    date birth_date
+    decimal monthly_salary }
+  WORK_SHIFT { bigint id PK
+    bigint employee_id FK
+    datetime starts_at
+    datetime ends_at }
+  STAFF_TASK { bigint id PK
+    bigint employee_id FK
+    string title
+    date due_on
+    datetime done_at }
+  EVALUATION { bigint id PK
+    bigint employee_id FK
+    int rating }
   ROOM { int id PK
     string room_number UK
     int capacity
@@ -86,7 +104,7 @@ erDiagram
 | Food and Service, no junction tables | `service_item` + request + request item | Same behaviour; orders need quantity and price |
 | Food_type as key, QR_code in Payment | Removed | One dish per type; unrelated column |
 | Hotel_ID on Room and Employee | Removed | One hotel in this release |
-| Salary, birth date | Removed | HR features are out of scope |
+| Age and yearly salary as attributes | Calculated from birth date and monthly salary | Stored copies go out of date |
 | No accounts, invoice, seasons, ID number | Added | Required by the SRS |
 
 ## How double booking is prevented
@@ -107,3 +125,6 @@ that sending the same form twice records it once.
 
 `V3__guest_profile_and_reviews.sql` adds the food preference, allergies and staff note to guests, and the `review` table.
 Allergies are health data, so they are encrypted like ID numbers. The booking is the key of a review: one per stay.
+
+`V4__employee_records.sql` adds job, birth date and salary to employees, and the tables for shifts, tasks and evaluations.
+Shift times are in hotel time. Planning locks the employee's row, so two forms sent together cannot overlap.

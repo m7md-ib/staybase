@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{staff.title}, ~{::section})}">
 <body>
-<section class="panel ">
+<section class="panel">
   <h1 th:text="#{staff.title}">Staff</h1>
   <p class="message good" role="status" th:if="${param.added}" th:text="#{staff.added}">Added</p>
+  <p class="actions"><a class="button" th:href="@{/manage/staff/schedule}" th:text="#{shift.title}">Weekly shifts</a></p>
   <table>
     <thead><tr>
       <th scope="col" th:text="#{form.name}">Name</th><th scope="col" th:text="#{staff.role}">Role</th>
       <th scope="col" th:text="#{staff.contact}">Contact</th><th scope="col" th:text="#{staff.status}">Status</th>
     </tr></thead>
     <tbody><tr th:each="member : ${staff}">
-      <td><bdi th:text="${member.firstName + ' ' + member.lastName}">Name</bdi></td>
-      <td th:text="#{'role.' + ${member.role}}">Role</td>
+      <td><a th:href="@{/manage/staff/{id}(id=${member.id})}"><bdi th:text="${member.firstName + ' ' + member.lastName}">Name</bdi></a></td>
+      <td><span th:text="#{'role.' + ${member.role}}">Role</span><br th:if="${member.jobTitle}"><bdi class="small" th:if="${member.jobTitle}" th:text="${member.jobTitle}">Job</bdi></td>
       <td><bdi dir="ltr" th:text="${member.email}">Email</bdi><br><bdi dir="ltr" th:text="${member.phone}">Phone</bdi></td>
       <td>
         <span th:text="${member.enabled} ? #{staff.active} : #{staff.inactive}">Active</span>

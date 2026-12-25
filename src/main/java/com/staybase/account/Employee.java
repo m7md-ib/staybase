@@ -12,6 +12,7 @@ public class Employee {
 
     private String firstName;
     private String lastName;
+    private String jobTitle;
     private LocalDate hiredOn;
 
     protected Employee() {}

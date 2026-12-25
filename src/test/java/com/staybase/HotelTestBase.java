@@ -94,6 +94,9 @@ public abstract class HotelTestBase {
             "room",
             "room_type",
             "password_reset_token",
+            "evaluation",
+            "staff_task",
+            "work_shift",
             "employee",
             "guest",
             "app_user"

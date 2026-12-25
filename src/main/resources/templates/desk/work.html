@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{work.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{work.title}">My work</h1>
+  <div class="today">
+    <div>
+      <h2 th:text="#{work.shifts}">My shifts, next two weeks</h2>
+      <p th:if="${shifts.isEmpty()}" th:text="#{work.shifts.none}">No shifts</p>
+      <ul class="lines">
+        <li th:each="shift : ${shifts}"><b th:text="${#temporals.format(shift.day, 'EEEE d MMM', #locale)}">Sunday 1 Jul</b>
+          <th:block th:replace="~{:: times(${shift})}"></th:block></li>
+      </ul>
+    </div>
+    <div>
+      <h2 th:text="#{work.tasks}">My tasks</h2>
+      <p th:if="${tasks.isEmpty()}" th:text="#{task.none}">No tasks</p>
+      <ul class="lines">
+        <li th:each="item : ${tasks}">
+          <th:block th:replace="~{:: task(${item}, ${today})}"></th:block>
+          <form th:action="@{/desk/work/tasks/{t}/done(t=${item.id})}" method="post">
+            <input type="hidden" name="done" th:value="${!item.done}">
+            <button class="link"><span th:text="${item.done} ? #{task.reopen} : #{task.finish}">Done</span> <span class="visually-hidden" th:text="${item.title}">Task</span></button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+<th:block th:fragment="times(shift)"><bdi th:text="#{shift.times(${shift.startsAt.toLocalTime().toString()},${shift.endsAt.toLocalTime().toString()})}">08:00 to 16:00</bdi> <span class="small" th:if="${shift.endsNextDay}" th:text="#{shift.overnight}">next day</span></th:block>
+<th:block th:fragment="task(item, today)"><bdi th:class="${item.done} ? 'done'" th:text="${item.title}">Task</bdi>
+  <span class="status COMPLETED" th:if="${item.done}" th:text="#{task.done}">Done</span>
+  <span th:if="${item.dueOn != null and !item.done}" th:class="${item.late(today)} ? 'status PENDING' : 'small'"><span
+      th:text="${item.late(today)} ? #{task.late} : #{task.due}">Until</span> <bdi th:text="${#temporals.format(item.dueOn, 'd MMM', #locale)}">1 Jul</bdi></span></th:block>
+</body>
+</html>

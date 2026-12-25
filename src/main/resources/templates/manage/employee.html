@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${employee.name}, ~{::section})}">
+<body>
+<section class="panel" th:with="today=${hotel.today()}">
+  <h1><bdi th:text="${employee.name}">Name</bdi></h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <dl class="facts">
+    <div th:if="${employee.jobTitle}"><dt th:text="#{employee.job}">Job</dt><dd><bdi th:text="${employee.jobTitle}">Receptionist</bdi></dd></div>
+    <div th:if="${employee.birthDate}"><dt th:text="#{employee.age}">Age</dt><dd th:text="${employee.age(today)}">30</dd></div>
+    <div><dt th:text="#{employee.hired}">Hired</dt><dd><bdi th:text="${#temporals.format(employee.hiredOn, 'd MMM yyyy', #locale)}">1 Jul 2026</bdi></dd></div>
+    <div th:if="${employee.monthlySalary}"><dt th:text="#{employee.salary.year}">Salary per year</dt><dd><bdi dir="ltr" th:text="${hotel.money(employee.annualSalary)}">6000 USD</bdi></dd></div>
+  </dl>
+
+  <h2 th:text="#{task.title}">Tasks</h2>
+  <p th:if="${tasks.isEmpty()}" th:text="#{task.none}">No tasks</p>
+  <ul class="lines" th:unless="${tasks.isEmpty()}">
+    <li th:each="item : ${tasks}">
+      <th:block th:replace="~{desk/work :: task(${item}, ${today})}"></th:block>
+      <form th:action="@{/manage/staff/{id}/tasks/{t}/done(id=${employee.id},t=${item.id})}" method="post">
+        <input type="hidden" name="done" th:value="${!item.done}">
+        <button class="link"><span th:text="${item.done} ? #{task.reopen} : #{task.finish}">Done</span> <span class="visually-hidden" th:text="${item.title}">Task</span></button>
+      </form>
+      <form th:action="@{/manage/staff/{id}/tasks/{t}/delete(id=${employee.id},t=${item.id})}" method="post">
+        <button class="link"><span th:text="#{form.delete}">Delete</span> <span class="visually-hidden" th:text="${item.title}">Task</span></button>
+      </form>
+    </li>
+  </ul>
+  <form class="narrow" th:action="@{/manage/staff/{id}/tasks(id=${employee.id})}" th:object="${task}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <div th:replace="~{fields :: input('title', #{task.new}, 'text', 'off', null)}"></div>
+    <th:block th:with="optional=true"><div th:replace="~{fields :: input('dueOn', #{task.due.optional}, 'date', 'off', null)}"></div></th:block>
+    <button class="primary" th:text="#{task.add}">Add task</button>
+  </form>
+
+  <h2 th:text="#{evaluation.title}">Evaluations</h2>
+  <p class="hint" th:text="#{evaluation.hint}">Only the manager sees them</p>
+  <ul class="requests" th:unless="${evaluations.isEmpty()}"><li th:each="item : ${evaluations}" th:with="day=${#temporals.format(item.evaluatedOn, 'd MMM yyyy', #locale)}">
+    <p><b><bdi th:text="#{review.of(${item.rating})}">4 of 5</bdi></b> · <span th:text="#{'evaluation.rating.' + ${item.rating}}">Good</span> ·
+      <bdi class="small" th:text="${day}">1 Jul</bdi></p>
+    <p class="quote" dir="auto" th:if="${item.comment}" th:text="${item.comment}">Comment</p>
+    <form th:action="@{/manage/staff/{id}/evaluations/{e}/delete(id=${employee.id},e=${item.id})}" method="post">
+      <button class="link"><span th:text="#{form.delete}">Delete</span> <span class="visually-hidden" th:text="${day}">1 Jul</span></button>
+    </form>
+  </li></ul>
+  <form class="narrow" th:action="@{/manage/staff/{id}/evaluations(id=${employee.id})}" th:object="${evaluation}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <div th:replace="~{fields :: select('rating', #{evaluation.rating}, ${ratings})}"></div>
+    <div th:replace="~{fields :: area('comment', #{review.comment}, 1000, null)}"></div>
+    <button class="primary" th:text="#{evaluation.add}">Add evaluation</button>
+  </form>
+
+  <h2 th:text="#{employee.details}">Details</h2>
+  <form class="narrow" th:action="@{/manage/staff/{id}(id=${employee.id})}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <div th:replace="~{fields :: input('firstName', #{staff.first}, 'text', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('lastName', #{staff.last}, 'text', 'off', null)}"></div>
+    <th:block th:with="optional=true">
+      <div th:replace="~{fields :: input('jobTitle', #{employee.job}, 'text', 'off', #{employee.job.hint})}"></div>
+      <div th:replace="~{fields :: input('birthDate', #{employee.birth}, 'date', 'off', null)}"></div>
+    </th:block>
+    <div th:replace="~{fields :: input('hiredOn', #{employee.hired}, 'date', 'off', null)}"></div>
+    <th:block th:with="optional=true">
+      <div th:replace="~{fields :: input('monthlySalary', #{employee.salary(${hotel.currency.currencyCode})}, 'number', 'off', #{employee.salary.hint})}"></div>
+    </th:block>
+    <button class="primary" th:text="#{form.save}">Save</button>
+  </form>
+  <p><a th:href="@{/manage/staff}" th:text="#{staff.back}">Back to staff</a></p>
+</section>
+</body>
+</html>

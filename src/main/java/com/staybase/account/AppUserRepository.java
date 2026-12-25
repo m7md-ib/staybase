@@ -38,7 +38,7 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     @Query("""
             SELECT new com.staybase.account.StaffMember(
-                u.id, e.firstName, e.lastName, u.email, u.phone, u.role, u.enabled)
+                u.id, e.firstName, e.lastName, e.jobTitle, u.email, u.phone, u.role, u.enabled)
             FROM Employee e JOIN AppUser u ON u.id = e.userId
             ORDER BY e.firstName, e.lastName
             """)

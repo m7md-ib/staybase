@@ -1,4 +1,11 @@
 package com.staybase.account;
 
 public record StaffMember(
-        Long id, String firstName, String lastName, String email, String phone, Role role, boolean enabled) {}
+        Long id,
+        String firstName,
+        String lastName,
+        String jobTitle,
+        String email,
+        String phone,
+        Role role,
+        boolean enabled) {}

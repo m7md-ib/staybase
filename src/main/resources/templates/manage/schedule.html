@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{shift.title}, ~{::section})}">
+<body>
+<section class="panel" th:with="week=${schedule.week}">
+  <h1 th:text="#{shift.title}">Weekly shifts</h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <p><b><bdi th:text="${#temporals.format(week.first, 'd MMM yyyy', #locale)}">1 Jul</bdi> <span th:text="#{season.to}">to</span>
+    <bdi th:text="${#temporals.format(week.last, 'd MMM yyyy', #locale)}">7 Jul</bdi></b></p>
+  <p class="actions">
+    <a th:href="@{/manage/staff/schedule(week=${week.previous})}" th:text="#{shift.previous}">Previous week</a>
+    <a th:href="@{/manage/staff/schedule}" th:text="#{shift.current}">This week</a>
+    <a th:href="@{/manage/staff/schedule(week=${week.next})}" th:text="#{shift.next}">Next week</a>
+  </p>
+  <table>
+    <thead><tr><th scope="col" th:text="#{shift.day}">Day</th><th scope="col" th:text="#{shift.shifts}">Shifts</th></tr></thead>
+    <tbody><tr th:each="day : ${week.days}" th:with="list=${schedule.on(day)}">
+      <td><b th:text="${#temporals.format(day, 'EEEE d MMM', #locale)}">Sunday 1 Jul</b> <span class="small" th:if="${day == today}" th:text="#{shift.today}">Today</span></td>
+      <td>
+        <span th:if="${list.isEmpty()}" th:text="#{shift.none.day}">Nobody</span>
+        <ul class="lines" th:unless="${list.isEmpty()}"><li th:each="shift : ${list}">
+          <th:block th:replace="~{desk/work :: times(${shift})}"></th:block>
+          <bdi th:text="${shift.employeeName}">Name</bdi>
+          <form th:action="@{/manage/staff/schedule/{id}/delete(id=${shift.id})}" method="post">
+            <input type="hidden" name="week" th:value="${week.first}">
+            <button class="link"><span th:text="#{form.delete}">Delete</span> <span class="visually-hidden" th:text="${shift.employeeName + ' ' + shift.startsAt.toLocalTime()}">Name</span></button>
+          </form>
+        </li></ul>
+      </td>
+    </tr></tbody>
+  </table>
+  <th:block th:unless="${schedule.shifts.isEmpty()}">
+    <h2 th:text="#{shift.hours}">Hours this week</h2>
+    <ul class="lines"><li th:each="total : ${schedule.hours}"><bdi th:text="${total.employeeName}">Name</bdi> <b th:text="#{shift.hours.count(${total.hours.toPlainString()})}">40 hours</b></li></ul>
+  </th:block>
+  <h2 th:text="#{shift.add}">Add shifts</h2>
+  <form class="narrow" th:action="@{/manage/staff/schedule}" th:object="${form}" method="post" novalidate>
+    <input type="hidden" name="week" th:value="${week.first}">
+    <p th:replace="~{fields :: summary}"></p>
+    <div th:replace="~{fields :: select('employeeId', #{shift.employee}, ${employees})}"></div>
+    <fieldset class="days" th:aria-describedby="${#fields.hasErrors('days')} ? 'days-error'">
+      <legend th:text="#{shift.days}">Days</legend>
+      <label th:each="day : ${week.days}"><input type="checkbox" name="days" th:value="${day}" th:checked="${form.days != null and form.days.contains(day)}">
+        <span th:text="${#temporals.format(day, 'EEEE d MMM', #locale)}">Sunday 1 Jul</span></label>
+      <p class="error" id="days-error" th:if="${#fields.hasErrors('days')}" th:text="${#fields.errors('days')[0]}">Error</p>
+    </fieldset>
+    <div th:replace="~{fields :: input('start', #{shift.start}, 'time', 'off', null)}"></div>
+    <div th:replace="~{fields :: input('end', #{shift.end}, 'time', 'off', #{shift.end.hint})}"></div>
+    <button class="primary" th:text="#{shift.add}">Add shifts</button>
+  </form>
+  <p><a th:href="@{/manage/staff}" th:text="#{staff.back}">Back to staff</a></p>
+</section>
+</body>
+</html>

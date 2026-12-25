@@ -72,6 +72,11 @@ Built milestone by milestone, see `docs/plan.md`.
 - F28 Receptionist sees them on the booking, at check-in and on food orders, and keeps a note the guest never sees.
 - F29 Receptionist sees a guest's past and coming bookings, finished stays and nights.
 - F30 Guest rates a finished stay from 1 to 5 with an optional comment, once. Manager reads all reviews.
+- F31 Manager keeps job, birth date, hiring date and monthly salary of employees. Age and yearly salary are calculated;
+  salaries are recorded, not paid.
+- F32 Manager plans weekly shifts, also overnight. Shifts of one person never overlap.
+- F33 Manager gives tasks with an optional last day. Employees see their own shifts and tasks and mark tasks as done.
+- F34 Manager records evaluations from 1 to 5. Employees see neither evaluations nor salaries.
 
 ## 4. Business rules
 - D1 No double booking of a room for overlapping dates. Enforced in the database transaction,
@@ -142,7 +147,7 @@ All but several hotels are now planned for the second release (`docs/plan.md`).
 
 | Item (from the presentation) | Reason |
 |---|---|
-| Salaries, schedules, evaluations | A separate HR system; absent from the SRS |
+| Salaries, schedules, evaluations | A separate HR system; absent from the SRS. Added in M11 |
 | Gym, pool, spa, tours | Needs its own scheduling; absent from the SRS |
 | Reviews and guest preferences | Useful, but not needed for a full stay. Added in M10 |
 | Several hotels | Affects every table and permission; the SRS describes one |

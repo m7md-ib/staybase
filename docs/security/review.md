@@ -17,6 +17,7 @@ Done by the development side, not by an independent tester.
 - **Links by email:** 256 random bits, stored hashed, single use, short lived; the address never comes from the request.
 - **Payment:** results are signed; amount and currency are compared; repeats and late results are safe.
 - **Data:** ID numbers, and since M10 allergies, encrypted with the key outside the database; logs and error pages show no personal data or internals.
+- **Employees (M11):** salaries and evaluations are only on manager pages; employees change only their own tasks.
 - **Secrets:** none in the code or in any earlier commit.
 - **Libraries:** 86 shipped libraries compared with OSV; one finding, fixed above. One Spring Boot tool file could not be matched.
 
