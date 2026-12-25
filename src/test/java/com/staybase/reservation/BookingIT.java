@@ -232,8 +232,12 @@ class BookingIT extends HotelTestBase {
     @Test
     void managerIsToldAboutBookingsOfARoom() throws Exception {
         String number = book(saraGuest, room101, ARRIVAL, 2);
-        as(manager, post("/manage/rooms/" + room101 + "/out-of-service").param("value", "true"))
-                .andExpect(redirectedUrl("/manage/rooms"))
+        as(
+                        manager,
+                        post("/manage/rooms/" + room101 + "/out-of-service")
+                                .param("out", "true")
+                                .param("reason", "Broken lock"))
+                .andExpect(redirectedUrl("/manage/rooms/" + room101 + "/log?saved"))
                 .andExpect(result ->
                         assertThat(result.getFlashMap().get("upcoming")).isEqualTo(1L));
         as(reception, get("/desk/bookings/" + number)).andExpect(content().string(containsString("is out of service")));

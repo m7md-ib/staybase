@@ -39,7 +39,7 @@ Components use these CSS variables only. Light theme only in this release.
 |---|---|
 | Button | Primary, secondary, danger. 44 px high. One primary per view. Disabled while submitting |
 | Field | Label always visible, error text below, never colour alone |
-| Room tag | Hangs from a rail. Number, status in words. Ivory is ready, dark is occupied, brown strip needs cleaning, dashed is out of service |
+| Room tag | Hangs from a rail. Number, status in words. Ivory is ready, a brass edge is reserved for today, dark is occupied, brown strip needs cleaning, dashed is out of service |
 | Key card | One free room in the search: punched hole, tear line, large total, small price per night |
 | Folio | Booking and invoice: stamped number, dotted lines, torn lower edge |
 | Stay summary | Dates, nights, total including tax. Shown at every booking step |

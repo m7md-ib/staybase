@@ -57,6 +57,12 @@ public class EmployeeController {
         return page(id, locale, model);
     }
 
+    /** A refused form leaves these addresses in the browser. Changing the language there opens them. */
+    @GetMapping({"/tasks", "/evaluations"})
+    public String backToEmployee(@PathVariable long id) {
+        return "redirect:/manage/staff/" + id;
+    }
+
     @PostMapping("/tasks")
     public String addTask(
             @PathVariable long id,

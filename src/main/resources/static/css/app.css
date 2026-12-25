@@ -746,6 +746,25 @@ form + table {
   color: var(--color-on-night);
 }
 
+/* Its guest is on the way: the tag is ready with a brass edge. */
+.tag.RESERVED {
+  border-color: var(--color-brass);
+}
+
+.status.RESERVED,
+.tag.RESERVED .state {
+  color: var(--color-brass-text);
+}
+
+.tag .who {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .tag.NEEDS_CLEANING {
   border-color: var(--color-surface);
   background: linear-gradient(var(--color-warning) 0 22px, var(--color-surface) 22px) border-box;

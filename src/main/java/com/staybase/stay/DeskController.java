@@ -3,18 +3,17 @@ package com.staybase.stay;
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toMap;
 
+import com.staybase.account.SignedInUser;
 import com.staybase.hotel.Hotel;
 import com.staybase.hotel.HotelRepository;
 import com.staybase.reservation.Reservation;
 import com.staybase.reservation.ReservationService;
-import com.staybase.room.Room;
 import com.staybase.room.RoomService;
-import com.staybase.room.RoomStatus;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.TreeMap;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,29 +36,27 @@ public class DeskController {
 
     @GetMapping("/desk")
     public String board(Model model) {
-        List<Room> all = rooms.rooms();
-        model.addAttribute("floors", all.stream().collect(groupingBy(Room::getFloor, TreeMap::new, toList())));
-        model.addAttribute("counts", all.stream().collect(groupingBy(Room::getStatus, counting())));
-        model.addAttribute("statuses", RoomStatus.values());
-
         LocalDate today = hotels.find().map(Hotel::today).orElseGet(LocalDate::now);
         List<Reservation> staying = reservations.staying();
+        List<Reservation> arrivals = reservations.expectedUntil(today);
+        List<RoomCard> cards = RoomBoard.cards(rooms.rooms(), staying, arrivals, today);
+        model.addAttribute(
+                "floors", cards.stream().collect(groupingBy(card -> card.room().getFloor(), TreeMap::new, toList())));
+        model.addAttribute("counts", cards.stream().collect(groupingBy(RoomCard::state, counting())));
+        model.addAttribute("states", RoomCard.State.values());
         model.addAttribute("today", today);
-        model.addAttribute("arrivals", reservations.expectedUntil(today));
+        model.addAttribute("arrivals", arrivals);
         model.addAttribute(
                 "departures",
                 staying.stream()
                         .filter(booking -> !booking.getCheckOutDate().isAfter(today))
                         .toList());
-        model.addAttribute(
-                "bookingByRoom",
-                staying.stream().collect(toMap(booking -> booking.getRoom().getId(), Reservation::getBookingNumber)));
         return "desk/home";
     }
 
     @PostMapping("/desk/rooms/{id}/clean")
-    public String confirmClean(@PathVariable Long id) {
-        rooms.confirmClean(id);
+    public String confirmClean(@PathVariable Long id, @AuthenticationPrincipal SignedInUser user) {
+        rooms.confirmClean(id, user.getId());
         return "redirect:/desk";
     }
 }

@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/manage/rooms")
@@ -60,17 +58,6 @@ public class RoomController {
             Locale locale,
             Model model) {
         return save(id, form, errors, locale, model);
-    }
-
-    @PostMapping("/{id}/out-of-service")
-    public String setOutOfService(@PathVariable Long id, @RequestParam boolean value, RedirectAttributes nextPage) {
-        if (!rooms.setOutOfService(id, value)) {
-            return "redirect:/manage/rooms?occupied";
-        }
-        if (value) {
-            nextPage.addFlashAttribute("upcoming", rooms.upcomingBookings(id));
-        }
-        return "redirect:/manage/rooms";
     }
 
     private String save(Long id, RoomForm form, BindingResult errors, Locale locale, Model model) {

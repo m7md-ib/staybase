@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.staybase.HotelTestBase;
 import com.staybase.hotel.HotelRepository;
-import com.staybase.room.RoomService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
@@ -26,9 +25,6 @@ class StayIT extends HotelTestBase {
 
     @Autowired
     HotelRepository hotels;
-
-    @Autowired
-    RoomService rooms;
 
     private LocalDate today;
 
@@ -283,7 +279,15 @@ class StayIT extends HotelTestBase {
         String number = book(saraGuest, room101, today, 1);
         atOnce(List.<Callable<Boolean>>of(
                 () -> checkIn(number, room101).andReturn().getResponse().getStatus() == 302,
-                () -> rooms.setOutOfService(room101, true)));
+                () -> as(
+                                        manager,
+                                        post("/manage/rooms/" + room101 + "/out-of-service")
+                                                .param("out", "true")
+                                                .param("reason", "Broken lock"))
+                                .andReturn()
+                                .getResponse()
+                                .getStatus()
+                        == 302));
         boolean arrived = statusOf(number).equals("CHECKED_IN");
         assertThat(roomStatus(room101)).isEqualTo(arrived ? "OCCUPIED" : "OUT_OF_SERVICE");
     }

@@ -15,6 +15,8 @@ erDiagram
   ROOM_TYPE ||--o{ ROOM : classifies
   ROOM_TYPE ||--o{ SEASONAL_RATE : "priced by"
   ROOM ||--o{ RESERVATION : "is booked in"
+  ROOM ||--o{ ROOM_LOG : "cleaned or repaired"
+  APP_USER ||--o{ ROOM_LOG : records
   RESERVATION ||--|{ RESERVATION_NIGHT : "consists of"
   RESERVATION ||--o| REVIEW : "rated by"
   RESERVATION ||--o{ PAYMENT : "paid by"
@@ -71,6 +73,12 @@ erDiagram
     int capacity
     decimal price_per_night
     enum status }
+  ROOM_LOG { bigint id PK
+    int room_id FK
+    enum kind
+    string note
+    bigint recorded_by FK
+    datetime recorded_at }
   RESERVATION { bigint id PK
     string booking_number UK
     bigint guest_id FK

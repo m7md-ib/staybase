@@ -91,6 +91,7 @@ public abstract class HotelTestBase {
             "reservation_night",
             "reservation",
             "seasonal_rate",
+            "room_log",
             "room",
             "room_type",
             "password_reset_token",

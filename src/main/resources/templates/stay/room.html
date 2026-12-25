@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{room.log.title(${card.room.roomNumber})}, ~{::section})}">
+<body>
+<section class="panel" th:with="room=${card.room},out=${card.state.name() == 'OUT_OF_SERVICE'}">
+  <h1 th:text="#{room.log.title(${room.roomNumber})}">Room 101</h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <p class="message bad" role="alert" th:if="${upcoming != null and upcoming > 0}" th:text="#{room.out.upcoming(${upcoming})}">Bookings to move</p>
+  <dl class="facts">
+    <div><dt th:text="#{room.status}">Status</dt><dd><span th:class="'status ' + ${card.state}" th:text="#{'room.status.' + ${card.state}}">Available</span></dd></div>
+    <div><dt th:text="#{room.floor}">Floor</dt><dd><bdi dir="ltr" th:text="${room.floor}">1</bdi></dd></div>
+    <div><dt th:text="#{room.type}">Type</dt><dd><bdi th:text="${room.roomType.name(#locale)}">Double</bdi></dd></div>
+    <div th:if="${card.booking != null}"><dt th:text="${card.state.name() == 'OCCUPIED'} ? #{room.guest} : #{room.arriving}">Guest</dt>
+      <dd><a th:href="@{${bookings} + '/' + ${card.booking.bookingNumber}}"><bdi th:text="${card.booking.guest.fullName}">Name</bdi></a></dd></div>
+  </dl>
+
+  <h2 th:text="#{room.log}">Cleaning and maintenance</h2>
+  <p th:if="${log.isEmpty()}" th:text="#{room.log.none}">Nothing recorded</p>
+  <table th:unless="${log.isEmpty()}">
+    <thead><tr><th scope="col" th:text="#{room.log.when}">When</th><th scope="col" th:text="#{room.log.kind}">What</th>
+      <th scope="col" th:text="#{room.log.who}">Who</th><th scope="col" th:text="#{room.log.note}">Note</th></tr></thead>
+    <tbody><tr th:each="entry : ${log}">
+      <td><bdi th:text="${#temporals.format(entry.recordedAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul 2026 10:00</bdi></td>
+      <td><b th:text="#{'room.log.' + ${entry.kind}}">Cleaned</b></td>
+      <td><span class="cell-label" th:text="#{room.log.who} + ': '">Who: </span><bdi th:text="${entry.recordedBy}">Name</bdi></td>
+      <td class="quote" dir="auto" th:text="${entry.note}">Note</td>
+    </tr></tbody>
+  </table>
+
+  <h2 th:text="#{room.log.add}">Record finished work</h2>
+  <form class="narrow" th:action="@{${self}}" th:object="${work}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <div th:replace="~{fields :: select('kind', #{room.log.kind}, ${kinds})}"></div>
+    <div th:replace="~{fields :: area('note', #{room.log.note.label}, 500, #{room.log.note.hint})}"></div>
+    <button class="primary" th:text="#{form.save}">Save</button>
+  </form>
+
+  <th:block th:if="${isManager and room.status.name() != 'OCCUPIED'}">
+    <h2 th:text="${out} ? #{room.return.title} : #{room.remove}">Take out of service</h2>
+    <form class="narrow" th:action="@{/manage/rooms/{id}/out-of-service(id=${room.id})}" th:object="${outage}" method="post" novalidate>
+      <input type="hidden" name="out" th:value="${!out}">
+      <p th:replace="~{fields :: summary}"></p>
+      <div th:replace="~{fields :: area('reason', (${out} ? #{room.return.note} : #{room.remove.reason}), 500, null)}"></div>
+      <button th:class="${out} ? 'primary' : 'danger'" th:text="${out} ? #{room.return} : #{room.remove}">Take out of service</button>
+    </form>
+  </th:block>
+  <p class="hint" th:if="${isManager and room.status.name() == 'OCCUPIED'}" th:text="#{room.occupied}">Occupied</p>
+  <p><a th:href="${isManager} ? @{/manage/rooms} : @{/desk}" th:text="${isManager} ? #{room.back} : #{room.back.desk}">Back</a></p>
+</section>
+</body>
+</html>

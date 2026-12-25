@@ -113,9 +113,13 @@ Built milestone by milestone, see `docs/plan.md`.
   given back, tax included. A report covers at most 92 days.
 - D19 **[A]** The manager edits the hotel details. The currency is fixed after the first booking, and a new tax rate is for
   new bookings only.
+- D20 **[A]** "Reserved" on the board is worked out, not stored: the room is available and its guest arrives today, or is
+  late with booked nights left. The room log keeps who cleaned or repaired a room and when; entries are never changed.
+  Taking a room out of service needs a reason, and a recorded repair needs a note.
 
 Reservation states: Pending Payment, Confirmed, Checked In, Checked Out, Cancelled, Expired,
-No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service.
+No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service. The board also shows
+Reserved (D20).
 
 ## 5. Quality requirements
 | ID | Requirement | How we will show it |
@@ -151,6 +155,7 @@ All but several hotels are now planned for the second release (`docs/plan.md`).
 | Gym, pool, spa, tours | Needs its own scheduling; absent from the SRS |
 | Reviews and guest preferences | Useful, but not needed for a full stay. Added in M10 |
 | Several hotels | Affects every table and permission; the SRS describes one |
+| Cleaning and maintenance log, reserved rooms | From slide 8; absent from the SRS. Added in M12 |
 | Food QR codes | Purpose not explained in either file |
 
 Not planned: native mobile apps, real card charges, booking-site integrations.

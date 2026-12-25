@@ -4,8 +4,6 @@
 <section class="panel">
   <h1 th:text="#{rooms.title}">Rooms</h1>
   <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
-  <p class="message bad" role="alert" th:if="${param.occupied}" th:text="#{room.occupied}">Occupied</p>
-  <p class="message bad" role="alert" th:if="${upcoming != null and upcoming > 0}" th:text="#{room.out.upcoming(${upcoming})}">Bookings to move</p>
   <p class="actions">
     <a class="button" th:unless="${noTypes}" th:href="@{/manage/rooms/new}" th:text="#{room.add}">Add room</a>
     <a th:href="@{/manage/room-types}" th:text="#{type.title}">Room types</a>
@@ -25,11 +23,7 @@
       <td><bdi dir="ltr" th:text="${hotel.money(room.pricePerNight)}">40.00 USD</bdi></td>
       <td>
         <span th:class="'status ' + ${room.status}" th:text="#{'room.status.' + ${room.status}}">Available</span>
-        <form th:unless="${room.status.name() == 'OCCUPIED'}" th:with="out=${room.status.name() == 'OUT_OF_SERVICE'}"
-              th:action="@{/manage/rooms/{id}/out-of-service(id=${room.id})}" method="post">
-          <input type="hidden" name="value" th:value="${!out}">
-          <button class="link" th:text="${out} ? #{room.return} : #{room.remove}">Take out of service</button>
-        </form>
+        <br><a th:href="@{/manage/rooms/{id}/log(id=${room.id})}"><span th:text="#{room.log}">Cleaning and maintenance</span> <span class="visually-hidden" th:text="${room.roomNumber}">101</span></a>
       </td>
     </tr></tbody>
   </table>

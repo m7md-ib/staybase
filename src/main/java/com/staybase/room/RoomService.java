@@ -1,6 +1,7 @@
 package com.staybase.room;
 
 import com.staybase.hotel.HotelRepository;
+import com.staybase.room.RoomLogEntry.Kind;
 import com.staybase.shared.NotFoundException;
 import com.staybase.shared.RuleException;
 import java.util.List;
@@ -16,8 +17,10 @@ public class RoomService {
     private final RoomRepository rooms;
     private final RoomTypeRepository types;
     private final HotelRepository hotels;
+    private final RoomLogRepository log;
 
-    public RoomService(RoomRepository rooms, RoomTypeRepository types, HotelRepository hotels) {
+    RoomService(RoomRepository rooms, RoomTypeRepository types, HotelRepository hotels, RoomLogRepository log) {
+        this.log = log;
         this.rooms = rooms;
         this.types = types;
         this.hotels = hotels;
@@ -93,28 +96,57 @@ public class RoomService {
      * Occupied and needs-cleaning are set by check-in and check-out, never by hand. Returning a room to
      * service makes it available: the manager confirms that it is clean.
      *
-     * @return false when the room is occupied and so cannot be taken out of service
+     * @param reason needed to take the room out of service; may be null when it returns
      */
     @Transactional
-    public boolean setOutOfService(Long id, boolean outOfService) {
+    public void setOutOfService(Long id, boolean outOfService, String reason, Long userId) {
         Room room = rooms.findAndLock(id).orElseThrow(NotFoundException::new);
-        if (outOfService) {
-            if (room.getStatus() == RoomStatus.OCCUPIED) {
-                return false;
-            }
-            room.setStatus(RoomStatus.OUT_OF_SERVICE);
-        } else if (room.getStatus() == RoomStatus.OUT_OF_SERVICE) {
-            room.setStatus(RoomStatus.AVAILABLE);
+        if (outOfService == (room.getStatus() == RoomStatus.OUT_OF_SERVICE)) {
+            return;
         }
-        return true;
+        if (outOfService && room.getStatus() == RoomStatus.OCCUPIED) {
+            throw new RuleException("reason", "room.occupied");
+        }
+        if (outOfService && reason == null) {
+            throw new RuleException("reason", "form.required");
+        }
+        room.setStatus(outOfService ? RoomStatus.OUT_OF_SERVICE : RoomStatus.AVAILABLE);
+        log.add(id, outOfService ? Kind.OUT_OF_SERVICE : Kind.RETURNED, reason, userId);
     }
 
     /** Reception confirms the cleaning after a check-out (D8). Other states stay as they are. */
     @Transactional
-    public void confirmClean(Long id) {
+    public void confirmClean(Long id, Long userId) {
         Room room = rooms.findAndLock(id).orElseThrow(NotFoundException::new);
+        if (room.getStatus() == RoomStatus.NEEDS_CLEANING) {
+            clean(room, null, userId);
+        }
+    }
+
+    /** Work in any room, also while a guest stays in it. Cleaning a room that waits for it makes it available. */
+    @Transactional
+    public void recordWork(Long id, Kind kind, String note, Long userId) {
+        Room room = rooms.findAndLock(id).orElseThrow(NotFoundException::new);
+        if (kind == Kind.CLEANED) {
+            clean(room, note, userId);
+        } else if (kind != Kind.REPAIRED) {
+            throw new RuleException("kind", "form.required");
+        } else if (note == null) {
+            throw new RuleException("note", "room.log.repair.note");
+        } else {
+            log.add(id, kind, note, userId);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<RoomLogEntry> log(Long id) {
+        return log.latest(id);
+    }
+
+    private void clean(Room room, String note, Long userId) {
         if (room.getStatus() == RoomStatus.NEEDS_CLEANING) {
             room.setStatus(RoomStatus.AVAILABLE);
         }
+        log.add(room.getId(), Kind.CLEANED, note, userId);
     }
 }

@@ -118,35 +118,6 @@ class RoomIT {
     }
 
     @Test
-    void outOfServiceShowsOnTheBoardAndCanBeUndone() throws Exception {
-        addRoom("101", "60");
-        long id = roomId("101");
-        setOutOfService(id, true).andExpect(redirectedUrl("/manage/rooms"));
-        assertThat(roomStatus(id)).isEqualTo("OUT_OF_SERVICE");
-        board().andExpect(content().string(containsString("Out of service: 1")));
-        setOutOfService(id, false);
-        assertThat(roomStatus(id)).isEqualTo("AVAILABLE");
-        board().andExpect(content().string(containsString("Available: 1")));
-    }
-
-    @Test
-    void occupiedRoomCannotBeTakenOutOfService() throws Exception {
-        addRoom("101", "60");
-        long id = roomId("101");
-        setStatus("OCCUPIED");
-        setOutOfService(id, true).andExpect(redirectedUrl("/manage/rooms?occupied"));
-        assertThat(roomStatus(id)).isEqualTo("OCCUPIED");
-    }
-
-    @Test
-    void returningToServiceNeverChangesAnotherState() throws Exception {
-        addRoom("101", "60");
-        setStatus("NEEDS_CLEANING");
-        setOutOfService(roomId("101"), false);
-        assertThat(roomStatus(roomId("101"))).isEqualTo("NEEDS_CLEANING");
-    }
-
-    @Test
     void statusCannotBeSetThroughTheRoomForm() throws Exception {
         manage(room("/manage/rooms/new", "101", "60").param("status", "OCCUPIED"));
         assertThat(roomStatus(roomId("101"))).isEqualTo("AVAILABLE");
@@ -301,10 +272,6 @@ class RoomIT {
                 .param("checkOut", checkOut));
     }
 
-    private ResultActions setOutOfService(long id, boolean value) throws Exception {
-        return manage(post("/manage/rooms/" + id + "/out-of-service").param("value", String.valueOf(value)));
-    }
-
     private ResultActions board() throws Exception {
         return mvc.perform(get("/desk").with(user(signedIn(Role.RECEPTIONIST))).param("lang", "en"));
     }
@@ -318,10 +285,6 @@ class RoomIT {
         var account = new AppUser("staff@example.com", "+15550100009", "unused", role, "en");
         ReflectionTestUtils.setField(account, "id", 1L);
         return new SignedInUser(account);
-    }
-
-    private void setStatus(String status) {
-        jdbc.sql("UPDATE room SET status = ?").param(status).update();
     }
 
     private String roomStatus(long id) {

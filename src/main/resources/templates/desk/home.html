@@ -19,20 +19,23 @@
   </div>
   <th:block th:if="${floors.isEmpty()}"><div th:replace="~{art :: empty('key', #{desk.empty}, null, null)}"></div></th:block>
   <ul class="counts" th:unless="${floors.isEmpty()}">
-    <li th:each="status : ${statuses}" th:class="'status ' + ${status}"
+    <li th:each="status : ${states}" th:class="'status ' + ${status}"
         th:text="#{'room.status.' + ${status}} + ': ' + ${counts.getOrDefault(status, 0L)}">Available: 4</li>
   </ul>
   <div class="board" th:unless="${floors.isEmpty()}">
   <div class="floor" th:each="floor : ${floors}">
     <h2 th:text="#{desk.floor(${floor.key})}">Floor 1</h2>
     <ul class="rack">
-      <li class="peg" th:each="room : ${floor.value}"><div th:class="'tag ' + ${room.status}">
-        <b th:with="number=${bookingByRoom.get(room.id)}"><a th:if="${number}" th:href="@{/desk/bookings/{n}(n=${number})}"><bdi dir="ltr" th:text="${room.roomNumber}">101</bdi></a><bdi
-            dir="ltr" th:unless="${number}" th:text="${room.roomNumber}">101</bdi></b>
-        <span class="state" th:text="#{'room.status.' + ${room.status}}">Available</span>
+      <li class="peg" th:each="card : ${floor.value}" th:with="room=${card.room}"><div th:class="'tag ' + ${card.state}">
+        <b><a th:href="@{/desk/rooms/{id}(id=${room.id})}" th:aria-label="#{room.log.title(${room.roomNumber})}"><bdi dir="ltr" th:text="${room.roomNumber}">101</bdi></a></b>
+        <span class="state" th:text="#{'room.status.' + ${card.state}}">Available</span>
+        <th:block th:if="${card.booking != null}">
+          <small th:unless="${card.state.name() == 'OCCUPIED'}" th:text="#{room.arriving}">Arrives today</small>
+          <a class="who" th:href="@{/desk/bookings/{n}(n=${card.booking.bookingNumber})}"><bdi th:text="${card.booking.guest.fullName}">Guest</bdi></a>
+        </th:block>
         <small><bdi th:text="${room.roomType.name(#locale)}">Double</bdi></small>
         <small th:text="#{room.capacity} + ': ' + ${room.capacity}">Guests: 2</small>
-        <form th:if="${room.status.name() == 'NEEDS_CLEANING'}" th:action="@{/desk/rooms/{id}/clean(id=${room.id})}" method="post">
+        <form th:if="${card.state.name() == 'NEEDS_CLEANING'}" th:action="@{/desk/rooms/{id}/clean(id=${room.id})}" method="post">
           <button class="secondary"><span th:text="#{desk.clean}">Cleaned</span> <span class="visually-hidden" th:text="${room.roomNumber}">101</span></button>
         </form>
       </div></li>
