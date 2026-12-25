@@ -1,6 +1,7 @@
 # UML diagrams
 
-Drawn from the requirements document and the project presentation.
+Drawn from the requirements document and the project presentation. The [scenarios](../product/scenarios.md) describe them
+in words, also as a [Word file](../product/StayBase-scenarios.docx).
 
 ## Use cases
 Yellow use cases come from the requirements document, green ones from the presentation.
@@ -12,4 +13,5 @@ The normal path of an online booking, with the points where it can turn back or 
 
 ![Activity diagram](activity-diagram.png)
 
-For slides or print, the SVG files stay sharp at any size: [use cases](use-case-diagram.svg), [activity](activity-diagram.svg).
+For slides, the activity diagram also comes in two parts: [part 1](activity-diagram-part1.png), [part 2](activity-diagram-part2.png).
+For print, the SVG files stay sharp at any size: [use cases](use-case-diagram.svg), [activity](activity-diagram.svg).
