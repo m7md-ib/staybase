@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{profile.title}, ~{::section})}">
+<body>
+<section class="panel narrow">
+  <h1 th:text="#{profile.title}">My details</h1>
+  <p class="message good" role="status" th:if="${param.saved}" th:text="#{form.saved}">Saved</p>
+  <dl class="facts">
+    <div><dt th:text="#{form.name}">Name</dt><dd><bdi th:text="${guest.fullName}">Name</bdi></dd></div>
+    <div><dt th:text="#{staff.contact}">Contact</dt><dd class="small"><bdi dir="ltr" th:text="${guest.phone}">Phone</bdi><br><bdi dir="ltr" th:text="${guest.email}">Email</bdi></dd></div>
+  </dl>
+  <p class="hint" th:text="#{profile.hint}">Optional</p>
+  <form th:action="@{/profile}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <th:block th:replace="~{fields :: profile('')}"></th:block>
+    <button class="primary" th:text="#{form.save}">Save</button>
+  </form>
+</section>
+</body>
+</html>

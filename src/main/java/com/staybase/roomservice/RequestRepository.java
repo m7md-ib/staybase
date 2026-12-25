@@ -1,5 +1,8 @@
 package com.staybase.roomservice;
 
+import com.staybase.guest.Diet;
+import com.staybase.guest.GuestCare;
+import com.staybase.guest.PersonalDataCipher;
 import com.staybase.roomservice.ServiceRequest.Line;
 import com.staybase.shared.Names;
 import java.sql.ResultSet;
@@ -28,8 +31,10 @@ class RequestRepository {
     record State(long reservationId, RequestStatus status) {}
 
     private final JdbcClient jdbc;
+    private final PersonalDataCipher cipher;
 
-    RequestRepository(JdbcClient jdbc) {
+    RequestRepository(JdbcClient jdbc, PersonalDataCipher cipher) {
+        this.cipher = cipher;
         this.jdbc = jdbc;
     }
 
@@ -144,7 +149,8 @@ class RequestRepository {
     /** @param condition always a constant from this class */
     private List<ServiceRequest> find(String condition, Map<String, ?> params) {
         List<ServiceRequest> found = jdbc.sql("""
-                        SELECT q.id, r.booking_number, room.room_number, g.full_name, q.status, q.note, q.created_at
+                        SELECT q.id, r.booking_number, room.room_number, g.full_name, q.status, q.note, q.created_at,
+                               g.diet, g.allergies_cipher
                         FROM service_request q
                         JOIN reservation r ON r.id = q.reservation_id
                         JOIN room ON room.id = r.room_id
@@ -160,6 +166,7 @@ class RequestRepository {
                         RequestStatus.valueOf(row.getString("status")),
                         row.getString("note"),
                         time(row, "created_at"),
+                        care(row),
                         new ArrayList<>()))
                 .list();
         addLines(found);
@@ -173,15 +180,24 @@ class RequestRepository {
         Map<Long, ServiceRequest> byId = requests.stream()
                 .collect(Collectors.toMap(ServiceRequest::id, request -> request, (a, b) -> a, HashMap::new));
         jdbc.sql("""
-                        SELECT l.service_request_id, i.name_en, i.name_ar, l.quantity
+                        SELECT l.service_request_id, i.category, i.name_en, i.name_ar, l.quantity
                         FROM service_request_item l JOIN service_item i ON i.id = l.service_item_id
                         WHERE l.service_request_id IN (:ids) ORDER BY i.category, i.id
                         """).param("ids", byId.keySet()).query(row -> {
             byId.get(row.getLong("service_request_id"))
                     .lines()
                     .add(new Line(
-                            new Names(row.getString("name_en"), row.getString("name_ar")), row.getInt("quantity")));
+                            ServiceItem.Category.valueOf(row.getString("category")),
+                            new Names(row.getString("name_en"), row.getString("name_ar")),
+                            row.getInt("quantity")));
         });
+    }
+
+    private GuestCare care(ResultSet row) throws SQLException {
+        String diet = row.getString("diet");
+        byte[] allergies = row.getBytes("allergies_cipher");
+        return new GuestCare(
+                diet == null ? null : Diet.valueOf(diet), allergies == null ? null : cipher.decrypt(allergies), null);
     }
 
     private static Instant time(ResultSet row, String column) throws SQLException {

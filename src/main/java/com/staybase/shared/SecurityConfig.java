@@ -48,7 +48,7 @@ public class SecurityConfig {
                                         // Exists in the dev profile only.
                                         "/fake-gateway")
                                 .permitAll()
-                                .requestMatchers("/bookings/**", "/notifications")
+                                .requestMatchers("/bookings/**", "/notifications", "/profile")
                                 .hasRole("GUEST")
                                 .requestMatchers("/desk/**")
                                 .hasRole("RECEPTIONIST")

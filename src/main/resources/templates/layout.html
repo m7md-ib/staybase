@@ -38,6 +38,7 @@
           <a th:href="@{/desk/guests}" th:aria-current="${#strings.startsWith(path, '/desk/guests')} ? 'page'" th:text="#{guests.title}">Guests</a>
           <a th:href="@{/desk/requests}" th:aria-current="${#strings.startsWith(path, '/desk/requests')} ? 'page'"><span th:text="#{request.list}">Requests</span> <b class="badge" th:data-alerts="@{/alerts}" hidden></b></a>
         </th:block>
+        <a th:if="${signedIn.role.name() == 'GUEST'}" th:href="@{/profile}" th:aria-current="${path == '/profile'} ? 'page'" th:text="#{profile.title}">My details</a>
         <a th:if="${signedIn.role.name() == 'GUEST'}" th:href="@{/notifications}" th:aria-current="${#strings.startsWith(path, '/notifications')} ? 'page'"><span th:text="#{notification.title}">Notifications</span> <b class="badge" th:data-alerts="@{/alerts}" hidden></b></a>
         <form th:action="@{/logout}" method="post">
           <button class="link" th:text="#{nav.logout}">Log out</button>

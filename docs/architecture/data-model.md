@@ -16,6 +16,7 @@ erDiagram
   ROOM_TYPE ||--o{ SEASONAL_RATE : "priced by"
   ROOM ||--o{ RESERVATION : "is booked in"
   RESERVATION ||--|{ RESERVATION_NIGHT : "consists of"
+  RESERVATION ||--o| REVIEW : "rated by"
   RESERVATION ||--o{ PAYMENT : "paid by"
   PAYMENT |o--o{ PAYMENT : "refunded by"
   RESERVATION ||--o| INVOICE : "billed by"
@@ -36,7 +37,14 @@ erDiagram
   GUEST { bigint id PK
     bigint user_id FK
     string full_name
-    bytes id_number_cipher }
+    bytes id_number_cipher
+    string nationality
+    enum diet
+    bytes allergies_cipher
+    string staff_note }
+  REVIEW { bigint reservation_id PK,FK
+    int rating
+    string comment }
   EMPLOYEE { bigint user_id PK,FK
     string first_name
     string last_name }
@@ -96,3 +104,6 @@ the night rows in one transaction. How long ID numbers are kept must follow loca
 
 `V2__room_service.sql` adds the `CANCELLED` status to orders and notifications, and a unique `request_key` on orders so
 that sending the same form twice records it once.
+
+`V3__guest_profile_and_reviews.sql` adds the food preference, allergies and staff note to guests, and the `review` table.
+Allergies are health data, so they are encrypted like ID numbers. The booking is the key of a review: one per stay.

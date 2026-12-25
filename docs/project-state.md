@@ -3,8 +3,8 @@
 > Single source of truth for progress across sessions. Read first, update at every change.
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
-- **Current stage:** 5 Verify, all nine milestones approved
-- **Next step:** Approval of the second release (M10-M14, `docs/plan.md`), which adds the presentation's features. From the first release only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
+- **Current stage:** 4 Build, second release (M10-M14). The first release, M1-M9, is approved
+- **Next step:** The user reviews M10 (guests and reviews, branch `feat/m10-guests`), then M11 employees (`docs/plan.md`). From the first release only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -14,6 +14,7 @@
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
 | G4 Build milestones | approved | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: approved 2026-12-24; M9: approved 2026-12-24 |
+| G3 Plan, second release | approved | 2026-12-25 | M10 built and tested, waiting for approval |
 - Lobby redesign (CSS and templates only): approved 2026-12-24, see docs/design/system.md
 | G5 Verify | approved | 2026-12-24 | docs/quality/results.md, docs/security/review.md |
 | G6 Production deploy approval | pending | | |
@@ -24,6 +25,9 @@
 - Approved 2026-12-22: Spring Boot + Thymeleaf (ADR 0001), night rows against double booking (ADR 0002)
 - 2026-12-23: The project is a university demo and is shown to the instructor through a public GitHub repository, without hosting (user)
 - 2026-12-23: All nine milestones stay; a reduced scope was offered and declined (user)
+
+- 2026-12-25: The presentation's features are added as a second release; payment and email stay simulated (user)
+- 2026-12-25: Allergies and the staff note are hidden from the manager. A review cannot be changed after sending
 
 ## Open issues and risks
 - V1 schema verified on MySQL 8.4.9 (2026-12-23). Slide ERD errors it corrects:

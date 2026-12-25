@@ -16,9 +16,9 @@ public class GuestService {
     private static final int VISIBLE_DIGITS = 3;
 
     private final GuestRepository guests;
-    private final IdNumberCipher cipher;
+    private final PersonalDataCipher cipher;
 
-    public GuestService(GuestRepository guests, IdNumberCipher cipher) {
+    public GuestService(GuestRepository guests, PersonalDataCipher cipher) {
         this.guests = guests;
         this.cipher = cipher;
     }
@@ -53,6 +53,37 @@ public class GuestService {
         return number.substring(Math.max(0, number.length() - VISIBLE_DIGITS));
     }
 
+    /** For reception only. */
+    public GuestCare care(Guest guest) {
+        return new GuestCare(guest.getDiet(), allergies(guest), guest.getStaffNote());
+    }
+
+    public ProfileForm profile(Guest guest) {
+        var form = new ProfileForm();
+        form.setNationality(guest.getNationality());
+        form.setDiet(guest.getDiet());
+        form.setAllergies(allergies(guest));
+        return form;
+    }
+
+    /** By the guest. */
+    @Transactional
+    public void saveProfile(Long userId, ProfileForm form) {
+        setProfile(ofUser(userId), form, "");
+    }
+
+    private void setProfile(Guest guest, ProfileForm form, String fieldPrefix) {
+        if (form.getNationality() != null && !Countries.exists(form.getNationality())) {
+            throw new RuleException(fieldPrefix + "nationality", "guest.nationality.invalid");
+        }
+        String allergies = form.getAllergies();
+        guest.setProfile(form.getNationality(), form.getDiet(), allergies == null ? null : cipher.encrypt(allergies));
+    }
+
+    private String allergies(Guest guest) {
+        return guest.getAllergiesCipher() == null ? null : cipher.decrypt(guest.getAllergiesCipher());
+    }
+
     /** At check-in: stores the given document unless one is already on record (D4). */
     @Transactional
     public void requireId(Long guestId, IdType type, String number) {
@@ -84,6 +115,8 @@ public class GuestService {
         if (numberGiven) {
             guest.setIdDocument(form.getIdType(), cipher.encrypt(form.getIdNumber()));
         }
+        setProfile(guest, form.getProfile(), "profile.");
+        guest.setStaffNote(form.getStaffNote());
         return guests.save(guest).getId();
     }
 }

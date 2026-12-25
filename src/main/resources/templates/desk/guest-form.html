@@ -15,8 +15,32 @@
       <div th:replace="~{fields :: select('idType', #{guest.id.type}, ${idTypes})}"></div>
       <div th:replace="~{fields :: input('idNumber', #{guest.id.number}, 'text', 'off', ${idEnding == null ? #messages.msg('guest.id.hint') : #messages.msg('guest.id.stored', idEnding)})}"></div>
     </th:block>
+    <th:block th:replace="~{fields :: profile('profile.')}"></th:block>
+    <div th:replace="~{fields :: area('staffNote', #{guest.note}, 1000, #{guest.note.hint})}"></div>
     <button class="primary" th:text="#{form.save}">Save</button>
   </form>
+  <th:block th:if="${guestId != null}">
+    <h2 th:text="#{guest.history}">Stay history</h2>
+    <p th:if="${bookings.isEmpty()}" th:text="#{guest.history.none}">No bookings yet</p>
+    <th:block th:unless="${bookings.isEmpty()}">
+      <dl class="facts">
+        <div><dt th:text="#{guest.history.stays}">Finished stays</dt><dd th:text="${stays}">3</dd></div>
+        <div><dt th:text="#{guest.history.nights}">Nights</dt><dd th:text="${nights}">7</dd></div>
+      </dl>
+      <table>
+        <thead><tr><th scope="col" th:text="#{booking.number}">Number</th><th scope="col" th:text="#{booking.stay}">Stay</th>
+          <th scope="col" th:text="#{check.room}">Room</th><th scope="col" th:text="#{room.status}">Status</th>
+          <th scope="col" th:text="#{review.guest}">Review</th></tr></thead>
+        <tbody><tr th:each="booking : ${bookings}" th:with="review=${reviews.get(booking.id)}">
+          <td><span class="cell-label" th:text="#{booking.number} + ': '">Number: </span><a th:href="@{/desk/bookings/{n}(n=${booking.bookingNumber})}"><bdi dir="ltr" th:text="${booking.bookingNumber}">ABC</bdi></a></td>
+          <td><span class="cell-label" th:text="#{booking.stay} + ': '">Stay: </span><bdi th:text="${#temporals.format(booking.checkInDate, 'd MMM yyyy', #locale)}">1 Jul</bdi> <span th:text="#{season.to}">to</span> <bdi th:text="${#temporals.format(booking.checkOutDate, 'd MMM yyyy', #locale)}">3 Jul</bdi></td>
+          <td><span class="cell-label" th:text="#{check.room} + ': '">Room: </span><bdi th:text="${booking.room.roomType.name(#locale)}">Double</bdi> <bdi dir="ltr" th:text="${booking.room.roomNumber}">101</bdi></td>
+          <td><span class="cell-label" th:text="#{room.status} + ': '">Status: </span><span th:class="'status ' + ${booking.status}" th:text="#{'booking.status.' + ${booking.status}}">Confirmed</span></td>
+          <td><span class="cell-label" th:text="#{review.guest} + ': '">Review: </span><bdi th:if="${review != null}" th:text="#{review.of(${review.rating})}">4 of 5</bdi><span th:unless="${review != null}">-</span></td>
+        </tr></tbody>
+      </table>
+    </th:block>
+  </th:block>
   <p><a th:href="@{/desk/guests}" th:text="#{guest.list.back}">Back to guests</a></p>
 </section>
 </body>

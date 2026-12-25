@@ -3,6 +3,7 @@
 <body>
 <section class="panel">
   <h1 th:text="#{report.title}">Reports</h1>
+  <p class="no-print"><a th:href="@{/manage/reviews}" th:text="#{reviews.title}">Guest reviews</a></p>
   <form class="stay-form no-print" th:action="@{/manage/reports}" th:object="${form}" method="get" novalidate>
     <p th:replace="~{fields :: summary}"></p>
     <div th:replace="~{fields :: input('from', #{report.from}, 'date', 'off', null)}"></div>

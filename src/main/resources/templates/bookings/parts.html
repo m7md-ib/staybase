@@ -34,6 +34,19 @@
   </tfoot>
 </table>
 
+<!-- For reception only: what to know about the guest. Nothing is shown when there is nothing to know. -->
+<dl th:fragment="care(care)" class="care" th:unless="${care.isEmpty()}">
+  <div th:if="${care.allergies}"><dt th:text="#{guest.allergies}">Allergies</dt><dd><b><bdi th:text="${care.allergies}">Nuts</bdi></b></dd></div>
+  <div th:if="${care.diet}"><dt th:text="#{guest.diet}">Diet</dt><dd th:text="#{'guest.diet.' + ${care.diet}}">Vegetarian</dd></div>
+  <div th:if="${care.staffNote}"><dt th:text="#{guest.note}">Staff note</dt><dd><bdi th:text="${care.staffNote}">Note</bdi></dd></div>
+</dl>
+
+<div th:fragment="review(review)">
+  <p><span class="stars" aria-hidden="true" th:text="${review.stars()}">★★★★☆</span> <b><bdi th:text="#{review.of(${review.rating})}">4 of 5</bdi></b> ·
+    <bdi class="small" th:text="${#temporals.format(review.createdAt.atZone(hotel.timeZone), 'd MMM yyyy', #locale)}">1 Jul</bdi></p>
+  <p class="quote" dir="auto" th:if="${review.comment}" th:text="${review.comment}">Great stay</p>
+</div>
+
 <!-- Reception's phone, for whoever cannot or does not want to book online. -->
 <p th:fragment="contact(text)" class="contact"><span th:text="${text}">Contact reception</span>
   <a class="button" th:href="'tel:' + ${hotel.phone}"><span th:text="#{search.call}">Call</span>&nbsp;<bdi dir="ltr" th:text="${hotel.phone}">+1555</bdi></a></p>

@@ -24,7 +24,7 @@ are SRS items, so cutting them needs team agreement.
 
 **Team use:** each member can own one or two milestones and explain them in the discussion.
 
-## Second release: the presentation (proposed 2026-12-25, waiting for approval)
+## Second release: the presentation (approved 2026-12-25)
 The team asked for everything useful in the presentation. Same rules as above: each milestone works end to end, with
 tests, both languages and the present design.
 

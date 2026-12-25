@@ -1,10 +1,16 @@
 package com.staybase.guest;
 
 import com.staybase.account.AccountController;
+import com.staybase.reservation.Reservation;
+import com.staybase.reservation.ReservationService;
+import com.staybase.reservation.ReservationStatus;
+import com.staybase.review.ReviewService;
 import com.staybase.shared.Choice;
 import com.staybase.shared.RuleException;
 import jakarta.validation.Valid;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
@@ -22,10 +28,21 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class GuestController {
 
     private final GuestService guests;
+    private final ProfileChoices choices;
+    private final ReservationService reservations;
+    private final ReviewService reviews;
     private final MessageSource messages;
 
-    public GuestController(GuestService guests, MessageSource messages) {
+    GuestController(
+            GuestService guests,
+            ProfileChoices choices,
+            ReservationService reservations,
+            ReviewService reviews,
+            MessageSource messages) {
         this.guests = guests;
+        this.choices = choices;
+        this.reservations = reservations;
+        this.reviews = reviews;
         this.messages = messages;
     }
 
@@ -43,7 +60,8 @@ public class GuestController {
 
     @GetMapping("/{id}")
     public String edit(@PathVariable Long id, Locale locale, Model model) {
-        model.addAttribute("form", GuestForm.of(guests.guest(id)));
+        Guest guest = guests.guest(id);
+        model.addAttribute("form", GuestForm.of(guest, guests.profile(guest)));
         return formPage(id, locale, model);
     }
 
@@ -83,6 +101,25 @@ public class GuestController {
                 Arrays.stream(IdType.values())
                         .map(type -> new Choice(type, messages.getMessage("guest.id." + type, null, locale)))
                         .toList());
+        choices.addTo(model, locale);
+        if (id != null) {
+            addHistory(id, model);
+        }
         return "desk/guest-form";
+    }
+
+    private void addHistory(Long id, Model model) {
+        List<Reservation> bookings = reservations.ofGuest(id);
+        List<Reservation> finished = bookings.stream()
+                .filter(booking -> booking.getStatus() == ReservationStatus.CHECKED_OUT)
+                .toList();
+        model.addAttribute("bookings", bookings);
+        model.addAttribute("stays", finished.size());
+        model.addAttribute(
+                "nights",
+                finished.stream()
+                        .mapToLong(stay -> ChronoUnit.DAYS.between(stay.getCheckInDate(), stay.getCheckOutDate()))
+                        .sum());
+        model.addAttribute("reviews", reviews.ofGuest(id));
     }
 }

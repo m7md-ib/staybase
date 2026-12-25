@@ -45,7 +45,7 @@ class GuestIT {
     JdbcClient jdbc;
 
     @Autowired
-    IdNumberCipher cipher;
+    PersonalDataCipher cipher;
 
     @BeforeEach
     void noGuests() {

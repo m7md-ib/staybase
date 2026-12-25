@@ -10,6 +10,7 @@
       <h2><span th:text="#{check.room}">Room</span> <bdi dir="ltr" th:text="${request.roomNumber}">101</bdi></h2>
       <a th:href="@{/desk/bookings/{n}(n=${request.bookingNumber})}"><bdi th:text="${request.guestName}">Name</bdi></a>
       <div th:replace="~{services/parts :: request(${request})}"></div>
+      <th:block th:if="${request.food()}"><dl th:replace="~{bookings/parts :: care(${request.care})}"></dl></th:block>
       <form class="actions" th:action="@{/desk/requests/{id}/status(id=${request.id})}" method="post">
         <button class="secondary" name="status" value="IN_PROGRESS" th:if="${request.status.name() == 'RECEIVED'}"><span th:text="#{request.start}">Start</span> <span class="visually-hidden" th:text="${request.roomNumber}">101</span></button>
         <button class="secondary" name="status" value="COMPLETED"><span th:text="#{request.finish}">Done</span> <span class="visually-hidden" th:text="${request.roomNumber}">101</span></button>

@@ -78,6 +78,7 @@ public abstract class HotelTestBase {
         String database = jdbc.sql("SELECT DATABASE()").query(String.class).single();
         assertThat(database).as("these tests delete all bookings").endsWith("_test");
         for (String table : new String[] {
+            "review",
             "notification",
             "service_request_item",
             "service_request",

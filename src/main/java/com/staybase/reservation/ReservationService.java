@@ -247,6 +247,12 @@ public class ReservationService {
         return reservations.findOfUser(guest.getId());
     }
 
+    /** For reception: every booking of a guest record, the newest stay first. */
+    @Transactional(readOnly = true)
+    public List<Reservation> ofGuest(Long guestId) {
+        return reservations.findOfGuest(guestId);
+    }
+
     /** @param text part of the guest's name, or a whole booking number */
     @Transactional(readOnly = true)
     public Slice<Reservation> all(ReservationStatus status, LocalDate from, LocalDate to, String text, int page) {

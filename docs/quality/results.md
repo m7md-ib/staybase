@@ -23,7 +23,7 @@ Spring Boot 4.2.1 and MySQL 8.4.9 on one Windows 11 laptop (12 logical CPUs, 8 G
 | N15 | Bank payment gateway | Simulated | Signed results behind `PaymentGateway`; never tried with a real provider |
 | N16 | Local data protection law | Not reviewed | Needs a lawyer. No feature yet to delete or export a guest's data |
 | N17 | PCI DSS | Not claimed | No page has a card number field |
-| N18 | Personal data encrypted, not shared | Partly | ID numbers AES-256-GCM. HTTPS only matters, and is required, once hosted |
+| N18 | Personal data encrypted, not shared | Partly | ID numbers and allergies AES-256-GCM. HTTPS only matters, and is required, once hosted |
 | N19 | No marketing without consent | Pass | There are no marketing features |
 | N20 | Only the last 4 card digits | Pass | The only card column holds 4 characters |
 | N21 | Never keep the CVV | Pass | No field or column for it |

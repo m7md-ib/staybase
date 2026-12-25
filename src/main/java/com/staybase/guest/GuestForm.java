@@ -1,6 +1,7 @@
 package com.staybase.guest;
 
 import com.staybase.account.AccountForm;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -21,12 +22,21 @@ public class GuestForm extends AccountForm {
     @Pattern(regexp = ID_NUMBER, message = "{guest.id.invalid}")
     private String idNumber = "";
 
-    public static GuestForm of(Guest guest) {
+    @Valid
+    private ProfileForm profile = new ProfileForm();
+
+    /** For the staff only. The guest never sees it. */
+    @Size(max = 1000, message = "{form.long}")
+    private String staffNote;
+
+    static GuestForm of(Guest guest, ProfileForm profile) {
         var form = new GuestForm();
         form.fullName = guest.getFullName();
         form.setEmail(guest.getEmail());
         form.setPhone(guest.getPhone());
         form.idType = guest.getIdType();
+        form.profile = profile;
+        form.staffNote = guest.getStaffNote();
         return form;
     }
 
@@ -36,6 +46,22 @@ public class GuestForm extends AccountForm {
 
     public void setFullName(String fullName) {
         this.fullName = fullName == null ? null : fullName.strip();
+    }
+
+    public ProfileForm getProfile() {
+        return profile;
+    }
+
+    public void setProfile(ProfileForm profile) {
+        this.profile = profile;
+    }
+
+    public String getStaffNote() {
+        return staffNote;
+    }
+
+    public void setStaffNote(String staffNote) {
+        this.staffNote = ProfileForm.textOrNull(staffNote);
     }
 
     public IdType getIdType() {

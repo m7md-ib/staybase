@@ -4,6 +4,7 @@
 <section class="panel">
   <h1 th:text="#{checkin.title}">Check in</h1>
   <dl th:replace="~{bookings/parts :: who(${reservation}, true)}"></dl>
+  <th:block th:if="${care != null}"><dl th:replace="~{bookings/parts :: care(${care})}"></dl></th:block>
   <p class="message bad" role="alert" th:unless="${bookedRoomReady}"
      th:text="#{checkin.room.notready(${reservation.room.roomNumber})}">The booked room is not ready</p>
   <form class="narrow" th:action="@{/desk/bookings/{n}/check-in(n=${reservation.bookingNumber})}" th:object="${form}" method="post" novalidate>

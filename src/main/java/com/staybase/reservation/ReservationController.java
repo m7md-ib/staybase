@@ -2,8 +2,10 @@ package com.staybase.reservation;
 
 import com.staybase.account.Role;
 import com.staybase.account.SignedInUser;
+import com.staybase.guest.GuestService;
 import com.staybase.hotel.HotelRepository;
 import com.staybase.payment.PaymentService;
+import com.staybase.review.ReviewService;
 import com.staybase.shared.Choice;
 import com.staybase.shared.RuleException;
 import jakarta.validation.Valid;
@@ -37,11 +39,20 @@ public class ReservationController {
 
     private final ReservationService reservations;
     private final PaymentService payments;
+    private final GuestService guests;
+    private final ReviewService reviews;
     private final HotelRepository hotels;
     private final MessageSource messages;
 
     public ReservationController(
-            ReservationService reservations, PaymentService payments, HotelRepository hotels, MessageSource messages) {
+            ReservationService reservations,
+            PaymentService payments,
+            GuestService guests,
+            ReviewService reviews,
+            HotelRepository hotels,
+            MessageSource messages) {
+        this.guests = guests;
+        this.reviews = reviews;
         this.payments = payments;
         this.reservations = reservations;
         this.hotels = hotels;
@@ -98,7 +109,12 @@ public class ReservationController {
 
     @GetMapping({GUEST + "/{number}", DESK + "/{number}", MANAGER + "/{number}"})
     public String details(@PathVariable String number, @AuthenticationPrincipal SignedInUser user, Model model) {
-        addBooking(number, user, model);
+        Reservation reservation = addBooking(number, user, model);
+        model.addAttribute("review", reviews.of(reservation).orElse(null));
+        model.addAttribute("canReview", reviews.open(reservation, user));
+        if (user.getRole() == Role.RECEPTIONIST) {
+            model.addAttribute("care", guests.care(reservation.getGuest()));
+        }
         return "bookings/details";
     }
 
@@ -175,7 +191,7 @@ public class ReservationController {
         return "bookings/change";
     }
 
-    private void addBooking(String number, SignedInUser user, Model model) {
+    private Reservation addBooking(String number, SignedInUser user, Model model) {
         BookingDetails booking = reservations.details(number, user);
         boolean reception = user.getRole() == Role.RECEPTIONIST;
         model.addAttribute("booking", booking);
@@ -186,6 +202,7 @@ public class ReservationController {
         model.addAttribute("canCheckIn", reception && booking.arrivalOpen());
         model.addAttribute("canMarkNoShow", reception && booking.absent());
         model.addAttribute("hotel", hotels.get());
+        return booking.reservation();
     }
 
     /** A filter that cannot be read is ignored. */

@@ -8,6 +8,7 @@
   <p class="message good" role="status" th:if="${param.cancelled}" th:text="#{booking.cancelled}">Cancelled</p>
   <p class="message good" role="status" th:if="${param.arrived}" th:text="#{checkin.done}">Checked in</p>
   <p class="message good" role="status" th:if="${param.noshow}" th:text="#{noshow.done}">No show</p>
+  <p class="message good" role="status" th:if="${param.reviewed}" th:text="#{review.thanks}">Thank you</p>
   <p class="message good" role="status" th:if="${param.recorded}" th:text="#{payment.recorded}">Recorded</p>
   <p class="message good" role="status" th:if="${param.refunded}" th:text="#{payment.refund.recorded}">Refund recorded</p>
   <p class="message good" role="status" th:if="${param.paid != null and ledger.payable and ledger.balance.signum() == 0}" th:text="#{payment.received}">Paid</p>
@@ -29,13 +30,19 @@
     <div th:if="${r.checkedInAt}"><dt th:text="#{checkin.at}">Arrived</dt><dd><bdi th:text="${#temporals.format(r.checkedInAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul</bdi></dd></div>
     <div th:if="${r.checkedOutAt}"><dt th:text="#{checkout.at}">Left</dt><dd><bdi th:text="${#temporals.format(r.checkedOutAt.atZone(hotel.timeZone), 'd MMM yyyy HH:mm', #locale)}">1 Jul</bdi></dd></div>
   </dl>
+  <th:block th:if="${care != null}"><dl th:replace="~{bookings/parts :: care(${care})}"></dl></th:block>
   <p class="actions" th:with="s=${booking.reservation.status.name()},n=${booking.reservation.bookingNumber}"
      th:if="${canCheckIn or booking.reservation.status.name() == 'CHECKED_OUT' or (base != '/manage/bookings' and booking.reservation.status.name() == 'CHECKED_IN')}">
     <a class="button" th:if="${s == 'CHECKED_IN'}" th:href="@{${base + '/' + n + '/services'}}" th:text="#{request.title}">Room service</a>
     <a class="button" th:if="${canCheckIn}" th:href="@{/desk/bookings/{n}/check-in(n=${n})}" th:text="#{checkin.title}">Check in</a>
     <a class="button" th:if="${s == 'CHECKED_IN' and base == '/desk/bookings'}" th:href="@{/desk/bookings/{n}/check-out(n=${n})}" th:text="#{checkout.title}">Check out</a>
     <a class="button" th:if="${s == 'CHECKED_OUT'}" th:href="@{${base + '/' + n + '/invoice'}}" th:text="#{invoice.show}">Invoice</a>
+    <a class="button" th:if="${canReview}" th:href="@{/bookings/{n}/review(n=${n})}" th:text="#{review.title}">Rate your stay</a>
   </p>
+  <th:block th:if="${review != null}">
+    <h2 th:text="${base == '/bookings'} ? #{review.yours} : #{review.guest}">Review</h2>
+    <div th:replace="~{bookings/parts :: review(${review})}"></div>
+  </th:block>
   <table th:replace="~{bookings/parts :: price(${booking.price}, false)}"></table>
   <th:block th:unless="${booking.services.charges.isEmpty()}">
     <h2 th:text="#{request.title}">Room service</h2>

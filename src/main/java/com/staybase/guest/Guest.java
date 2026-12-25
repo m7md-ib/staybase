@@ -24,6 +24,13 @@ public class Guest {
     private IdType idType;
 
     private byte[] idNumberCipher;
+    private String nationality;
+
+    @Enumerated(EnumType.STRING)
+    private Diet diet;
+
+    private byte[] allergiesCipher;
+    private String staffNote;
 
     protected Guest() {}
 
@@ -41,6 +48,20 @@ public class Guest {
     void setIdDocument(IdType type, byte[] encryptedNumber) {
         idType = type;
         idNumberCipher = encryptedNumber;
+    }
+
+    void setProfile(String newNationality, Diet newDiet, byte[] encryptedAllergies) {
+        nationality = newNationality;
+        diet = newDiet;
+        allergiesCipher = encryptedAllergies;
+    }
+
+    void setStaffNote(String note) {
+        staffNote = note;
+    }
+
+    byte[] getAllergiesCipher() {
+        return allergiesCipher;
     }
 
     byte[] getIdNumberCipher() {
@@ -65,6 +86,18 @@ public class Guest {
 
     public String getPhone() {
         return phone;
+    }
+
+    public String getNationality() {
+        return nationality;
+    }
+
+    public Diet getDiet() {
+        return diet;
+    }
+
+    String getStaffNote() {
+        return staffNote;
     }
 
     public IdType getIdType() {

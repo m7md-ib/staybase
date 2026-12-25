@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{reviews.title}, ~{::section})}">
+<body>
+<section class="panel">
+  <h1 th:text="#{reviews.title}">Guest reviews</h1>
+  <th:block th:if="${reviews.isEmpty()}"><div th:replace="~{art :: empty('bell', #{reviews.none}, null, null)}"></div></th:block>
+  <th:block th:unless="${reviews.isEmpty()}">
+    <dl class="facts">
+      <div><dt th:text="#{reviews.average}">Average</dt><dd><bdi th:text="#{review.of(${#numbers.formatDecimal(summary.average, 1, 'NONE', 1, 'POINT')})}">4.5 of 5</bdi></dd></div>
+      <div><dt th:text="#{reviews.count}">Reviews</dt><dd th:text="${summary.count}">12</dd></div>
+    </dl>
+    <p class="hint" th:if="${summary.count > reviews.size()}" th:text="#{reviews.latest(${reviews.size()})}">The latest</p>
+    <ul class="requests"><li th:each="review : ${reviews}">
+      <h2><bdi th:text="${review.guestName}">Name</bdi></h2>
+      <div th:replace="~{bookings/parts :: review(${review})}"></div>
+      <a th:href="@{/manage/bookings/{n}(n=${review.bookingNumber})}"><span th:text="#{booking.number}">Booking</span> <bdi dir="ltr" th:text="${review.bookingNumber}">ABC</bdi></a>
+    </li></ul>
+  </th:block>
+  <p><a th:href="@{/manage/reports}" th:text="#{reviews.back}">Back to reports</a></p>
+</section>
+</body>
+</html>

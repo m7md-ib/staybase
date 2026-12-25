@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{review.title}, ~{::section})}">
+<body>
+<section class="panel narrow">
+  <h1 th:text="#{review.title}">Rate your stay</h1>
+  <p><bdi th:text="${#temporals.format(reservation.checkInDate, 'd MMM yyyy', #locale)}">1 Jul</bdi> <span th:text="#{season.to}">to</span>
+    <bdi th:text="${#temporals.format(reservation.checkOutDate, 'd MMM yyyy', #locale)}">3 Jul</bdi> · <bdi th:text="${reservation.room.roomType.name(#locale)}">Double</bdi></p>
+  <form th:action="@{/bookings/{n}/review(n=${reservation.bookingNumber})}" th:object="${form}" method="post" novalidate>
+    <p th:replace="~{fields :: summary}"></p>
+    <fieldset class="offers" th:aria-describedby="${#fields.hasErrors('rating')} ? 'rating-error'">
+      <legend th:text="#{review.rating}">Your rating</legend>
+      <p class="error" id="rating-error" th:if="${#fields.hasErrors('rating')}" th:text="${#fields.errors('rating')[0]}">Error</p>
+      <label class="offer" th:each="value : ${#numbers.sequence(5, 1)}">
+        <input type="radio" name="rating" required th:value="${value}" th:checked="${form.rating == value}">
+        <span class="stars" aria-hidden="true" th:text="${#strings.repeat('★', value) + #strings.repeat('☆', 5 - value)}">★★★★★</span>
+        <span th:text="#{'review.rating.' + ${value}}">Excellent</span>
+      </label>
+    </fieldset>
+    <div th:replace="~{fields :: area('comment', #{review.comment}, 1000, #{review.hint})}"></div>
+    <button class="primary" th:text="#{review.send}">Send</button>
+  </form>
+  <p><a th:href="@{/bookings/{n}(n=${reservation.bookingNumber})}" th:text="#{invoice.back}">Back to the booking</a></p>
+</section>
+</body>
+</html>

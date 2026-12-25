@@ -14,6 +14,22 @@
   <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:id="${name + '-error'}"
      th:text="${#fields.errors('__${name}__')[0]}">Error</p>
 </div>
+<!-- A longer optional text. -->
+<div th:fragment="area(name, label, max, hint)" class="field">
+  <label th:for="${name}" th:text="${label}">Label</label>
+  <textarea th:field="*{__${name}__}" rows="3" th:maxlength="${max}"
+            th:aria-invalid="${#fields.hasErrors('__${name}__')} ? 'true'"
+            th:aria-describedby="${#fields.hasErrors('__${name}__')} ? ${name + '-error'} : (${hint != null} ? ${name + '-hint'})"></textarea>
+  <p class="hint" th:if="${hint != null and !#fields.hasErrors('__${name}__')}" th:id="${name + '-hint'}" th:text="${hint}">Hint</p>
+  <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:id="${name + '-error'}"
+     th:text="${#fields.errors('__${name}__')[0]}">Error</p>
+</div>
+<!-- What a guest may tell about themselves. "prefix" is '' or 'profile.'. -->
+<th:block th:fragment="profile(prefix)" th:with="optional=true">
+  <div th:replace="~{:: select(${prefix + 'nationality'}, #{guest.nationality}, ${countries})}"></div>
+  <div th:replace="~{:: select(${prefix + 'diet'}, #{guest.diet}, ${diets})}"></div>
+  <div th:replace="~{:: area(${prefix + 'allergies'}, #{guest.allergies}, 300, #{guest.allergies.hint})}"></div>
+</th:block>
 <!-- First thing in a form. app.js moves the focus here, so nobody misses that something is wrong. -->
 <p th:fragment="summary" class="message bad error-summary" tabindex="-1" th:if="${#fields.hasErrors('*')}" th:text="#{form.fix}">Check the fields</p>
 <!-- "options" is a list of Choice. Starts empty, so nothing is chosen by accident. -->

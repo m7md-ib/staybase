@@ -1,5 +1,6 @@
 package com.staybase.roomservice;
 
+import com.staybase.guest.GuestCare;
 import com.staybase.shared.Names;
 import java.time.Instant;
 import java.util.List;
@@ -13,7 +14,13 @@ public record ServiceRequest(
         RequestStatus status,
         String note,
         Instant createdAt,
+        GuestCare care,
         List<Line> lines) {
 
-    public record Line(Names names, int quantity) {}
+    /** Diet and allergies matter to reception only when something to eat was ordered. */
+    public boolean food() {
+        return lines.stream().anyMatch(line -> line.category() == ServiceItem.Category.FOOD);
+    }
+
+    public record Line(ServiceItem.Category category, Names names, int quantity) {}
 }

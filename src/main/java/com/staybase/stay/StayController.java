@@ -149,6 +149,7 @@ public class StayController {
                 ready.stream()
                         .anyMatch(room ->
                                 room.getId().equals(reservation.getRoom().getId())));
+        model.addAttribute("care", guests.care(reservation.getGuest()));
         model.addAttribute("idEnding", guests.idNumberEnding(reservation.getGuest()));
         model.addAttribute(
                 "idTypes",

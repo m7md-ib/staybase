@@ -66,6 +66,13 @@ a receptionist's account off **[A]**.
 ### Reports
 - F24 Manager views daily bookings, occupancy rate and revenue.
 
+### Second release, from the presentation
+Built milestone by milestone, see `docs/plan.md`.
+- F27 Guest can give nationality, food preference (vegetarian or vegan) and allergies. All optional.
+- F28 Receptionist sees them on the booking, at check-in and on food orders, and keeps a note the guest never sees.
+- F29 Receptionist sees a guest's past and coming bookings, finished stays and nights.
+- F30 Guest rates a finished stay from 1 to 5 with an optional comment, once. Manager reads all reviews.
+
 ## 4. Business rules
 - D1 No double booking of a room for overlapping dates. Enforced in the database transaction,
   not only on screen. One stay may start the day another ends.
@@ -125,17 +132,19 @@ No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service.
 | N15 | Bank payment gateway | Provider test mode behind a replaceable interface |
 | N16 | Local data protection law | Checklist; not legal advice |
 | N17 | PCI DSS | Card data goes to the provider only; no certification claimed |
-| N18 | Personal and payment data encrypted, not shared | ID numbers encrypted; HTTPS when hosted |
+| N18 | Personal and payment data encrypted, not shared | ID numbers and allergies encrypted; HTTPS when hosted |
 | N19 | No marketing use without consent | No marketing features in this release |
 | N20 | Show only the last 4 card digits | Only the last 4 are ever stored |
 | N21 | Never keep the CVV | It never reaches our server |
 
-## 6. Later, not in this release
+## 6. Later, not in the first release
+All but several hotels are now planned for the second release (`docs/plan.md`).
+
 | Item (from the presentation) | Reason |
 |---|---|
 | Salaries, schedules, evaluations | A separate HR system; absent from the SRS |
 | Gym, pool, spa, tours | Needs its own scheduling; absent from the SRS |
-| Reviews and guest preferences | Useful, but not needed for a full stay |
+| Reviews and guest preferences | Useful, but not needed for a full stay. Added in M10 |
 | Several hotels | Affects every table and permission; the SRS describes one |
 | Food QR codes | Purpose not explained in either file |
 

@@ -41,6 +41,13 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             """)
     List<Reservation> findOfUser(Long userId);
 
+    @Query("""
+            SELECT r FROM Reservation r JOIN FETCH r.guest g JOIN FETCH r.room m JOIN FETCH m.roomType
+            WHERE g.id = :guestId
+            ORDER BY r.checkInDate DESC, r.id DESC
+            """)
+    List<Reservation> findOfGuest(Long guestId);
+
     /** @param lastCheckIn also finds guests who were expected earlier and have not come */
     @Query("""
             SELECT r FROM Reservation r JOIN FETCH r.guest g JOIN FETCH r.room m JOIN FETCH m.roomType

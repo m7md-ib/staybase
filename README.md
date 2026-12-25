@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1 -Jdk "<JDK 
 | `STAYBASE_DB_PASSWORD` | none, required |
 | `STAYBASE_BASE_URL` | `http://localhost:8080`, used in emailed links |
 | `STAYBASE_MANAGER_EMAIL`, `STAYBASE_MANAGER_PHONE` | none; creates the first manager if there is none |
-| `STAYBASE_ID_KEY` | none, required without `dev`: 32 random bytes in Base64 that encrypt ID numbers. Losing it makes them unreadable |
+| `STAYBASE_ID_KEY` | none, required without `dev`: 32 random bytes in Base64 that encrypt ID numbers and allergies. Losing it makes them unreadable |
 | `STAYBASE_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `STAYBASE_MAIL_FROM` | mail server, not used by `dev` |
 
 Migrations can use their own database user: set `SPRING_FLYWAY_USER` and `SPRING_FLYWAY_PASSWORD`. Then

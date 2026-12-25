@@ -17,11 +17,11 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
 /**
- * Encrypts ID and passport numbers with AES-256-GCM. The key is kept outside the database, so a stolen
- * database does not reveal them. Losing the key makes the stored numbers unreadable.
+ * Encrypts ID and passport numbers, and allergies, with AES-256-GCM. The key is kept outside the database, so a stolen
+ * database does not reveal them. Losing the key makes the stored values unreadable.
  */
 @Component
-public class IdNumberCipher {
+public class PersonalDataCipher {
 
     private static final int KEY_BYTES = 32;
     private static final int NONCE_BYTES = 12;
@@ -30,7 +30,7 @@ public class IdNumberCipher {
     private final SecureRandom random = new SecureRandom();
     private final SecretKey key;
 
-    public IdNumberCipher(StayBaseProperties properties) {
+    public PersonalDataCipher(StayBaseProperties properties) {
         byte[] bytes = keyBytes(properties.idNumbers());
         if (bytes.length != KEY_BYTES) {
             throw new IllegalStateException("STAYBASE_ID_KEY must be 32 random bytes in Base64");
@@ -39,10 +39,10 @@ public class IdNumberCipher {
     }
 
     /** A new random nonce each time, stored in front of the encrypted text. */
-    public byte[] encrypt(String idNumber) {
+    public byte[] encrypt(String text) {
         byte[] nonce = new byte[NONCE_BYTES];
         random.nextBytes(nonce);
-        byte[] encrypted = run(Cipher.ENCRYPT_MODE, nonce, idNumber.getBytes(StandardCharsets.UTF_8));
+        byte[] encrypted = run(Cipher.ENCRYPT_MODE, nonce, text.getBytes(StandardCharsets.UTF_8));
         byte[] stored = Arrays.copyOf(nonce, NONCE_BYTES + encrypted.length);
         System.arraycopy(encrypted, 0, stored, NONCE_BYTES, encrypted.length);
         return stored;
@@ -60,7 +60,7 @@ public class IdNumberCipher {
             cipher.init(mode, key, new GCMParameterSpec(TAG_BITS, nonce));
             return cipher.doFinal(input);
         } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("ID number could not be processed: wrong key or damaged data", e);
+            throw new IllegalStateException("Personal data could not be processed: wrong key or damaged data", e);
         }
     }
 
