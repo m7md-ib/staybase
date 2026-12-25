@@ -10,7 +10,7 @@ Spring Boot 4.2.1 and MySQL 8.4.9 on one Windows 11 laptop (12 logical CPUs, 8 G
 | N2 | 500 concurrent users within 3 s | Pass on this laptop | Load test below; server, database and test shared one computer |
 | N3 | 99.9% availability | Not proven | Needs months of hosting. After the program was killed, the next start recovered by itself |
 | N4 | 99% of booking transactions succeed | Pass | 433 of 434 under load; one was refused and the guest got the form back, as when a room was just taken. 0 double bookings |
-| N5 | Daily backup, restore within 4 hours | Pass, small data | Backup 1 s, restore 4 s, all compared tables identical. The daily schedule is set up by the hotel, see the manual |
+| N5 | Daily backup, restore within 4 hours | Pass, small data | Backup 1 s, restore 4 s, all compared tables identical. Automatic every 24 hours while the site runs, else at the next start (added 2026-12-25; a due, a failed and a restored automatic backup were tried) |
 | N6 | New guest books within 5 minutes | Not tested | Needs people who have not seen the system |
 | N7 | Arabic (RTL) and English | Pass | Every audited page in both; both text files have the same keys |
 | N8 | Chrome, Safari, Firefox, phones | Partly | Chrome 158 and Edge 159: 27 pages in 2 languages at 4 widths, and a full paid booking. Firefox, Safari and real phones not tested |

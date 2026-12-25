@@ -10,7 +10,8 @@
 هذه نسخة تجريبية: الدفع محاكاة، والرسائل تُكتب في مجلد emails بدل أن تُرسل.
 نسيت كلمة السر؟ استخدم "نسيت كلمة السر" في صفحة الدخول، ثم افتح أحدث ملف في emails.
 
-backup.bat   يحفظ نسخة احتياطية في مجلد backups.
+النسخ الاحتياطي تلقائي كل 24 ساعة والنظام شغّال.
+backup.bat   يحفظ نسخة احتياطية الآن في مجلد backups.
 restore.bat  اسحب فوقه مجلدًا من backups لاسترجاعه.
 
 --------------------------------------------------------------------------
@@ -27,7 +28,8 @@ Run on Windows, nothing to install:
 This is a demo: payment is simulated, and emails are written to the "emails" folder.
 Forgot the password? Use "Forgot your password?" on the login page, then open the newest file in "emails".
 
-backup.bat   saves a backup in the "backups" folder.
+A backup is saved automatically every 24 hours while the system runs.
+backup.bat   saves a backup now in the "backups" folder.
 restore.bat  drag a folder from "backups" onto it to restore it.
 
 Includes MySQL Community Server (GPLv2, see app\mysql\LICENSE) and Eclipse Temurin Java

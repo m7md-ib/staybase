@@ -114,11 +114,37 @@ function Exit-StayBase {
 function Backup-Hotel([string]$label) {
     $folder = "backups\$(Get-Date -Format yyyy-MM-dd-HHmmss)$label"
     New-Item -ItemType Directory -Force $folder | Out-Null
-    & "$mysql\mysqldump.exe" --no-defaults --host=127.0.0.1 --port=$script:port --user=root --single-transaction --no-tablespaces --set-gtid-purged=OFF "--result-file=$folder/staybase.sql" staybase
-    if ($LASTEXITCODE) { throw 'The backup failed.' }
-    # Without this key the ID numbers in the backup cannot be read.
-    if (Test-Path 'data\id-numbers.key') { Copy-Item 'data\id-numbers.key' $folder }
+    try {
+        & "$mysql\mysqldump.exe" --no-defaults --host=127.0.0.1 --port=$script:port --user=root --single-transaction --no-tablespaces --set-gtid-purged=OFF "--result-file=$folder/staybase.sql" staybase
+        if ($LASTEXITCODE) { throw 'The backup failed.' }
+        # Without this key the ID numbers in the backup cannot be read.
+        if (Test-Path 'data\id-numbers.key') { Copy-Item 'data\id-numbers.key' $folder }
+    }
+    catch {
+        # Half a backup must not look like one that can be restored.
+        Remove-Item $folder -Recurse
+        throw
+    }
     return $folder
+}
+
+# Saves the hotel data once every 24 hours while the site runs. If the computer was off, the next start catches up.
+# A failure never stops the site: it is shown, and tried again after an hour.
+function Backup-Daily {
+    $done = 'data\last-automatic-backup.txt'
+    if ((Get-Date) -lt $script:nextTry) { return }
+    if ((Test-Path $done) -and (Get-Item $done).LastWriteTime -gt (Get-Date).AddHours(-24)) { return }
+    try {
+        $folder = Backup-Hotel '-auto'
+        Set-Content $done $folder
+        Write-Host "Automatic backup saved in $folder"
+        # Only automatic copies are removed. Copies made by hand stay.
+        Get-ChildItem 'backups' -Directory -Filter '*-auto' | Sort-Object Name -Descending | Select-Object -Skip 30 | Remove-Item -Recurse
+    }
+    catch {
+        $script:nextTry = (Get-Date).AddHours(1)
+        Write-Host "WARNING: the automatic backup had a problem and will be tried again in an hour. $($_.Exception.Message)" -ForegroundColor Yellow
+    }
 }
 
 $startedDatabase = $false
@@ -180,7 +206,11 @@ try {
         Write-Host 'Manager: manager@example.com. Emails are written to the "emails" folder.'
         Write-Host 'To stop, press Ctrl+C or close this window.'
         if (-not $env:STAYBASE_NO_BROWSER) { Start-Process $page }
-        Wait-Process -Id $web.Id
+        $nextTry = [datetime]::MinValue
+        while (-not $web.HasExited) {
+            Backup-Daily
+            Wait-Process -Id $web.Id -Timeout 60 -ErrorAction SilentlyContinue
+        }
     }
 }
 catch {
