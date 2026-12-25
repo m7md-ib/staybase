@@ -18,7 +18,9 @@ class ReportTest {
     void occupancyOfAPeriodCountsRoomNights() {
         // 1 of 2 and 3 of 10 are 4 of 12 room nights: 33.3%, not the average of 50% and 30%.
         var report = new Report(
-                List.of(new Day(DAY, 1, 2, 1, Money.NONE), new Day(DAY.plusDays(1), 2, 10, 3, Money.NONE)), Map.of());
+                List.of(new Day(DAY, 1, 2, 1, Money.NONE), new Day(DAY.plusDays(1), 2, 10, 3, Money.NONE)),
+                Map.of(),
+                null);
         assertThat(report.occupancy()).isEqualByComparingTo("33.3");
         assertThat(report.bookings()).isEqualTo(3);
     }

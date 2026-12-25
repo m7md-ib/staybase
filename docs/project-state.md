@@ -4,7 +4,7 @@
 
 - **Project:** StayBase: web system for running one hotel (bookings, stays, payment, room service)
 - **Current stage:** 4 Build, second release (M10-M14). The first release, M1-M9, is approved
-- **Next step:** M14 hand over on branch `feat/m14-hand-over` (`docs/plan.md`). From the first release only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
+- **Next step:** The user reviews M14 (expenses by day, wider reports, ER diagram, manual, Windows package; branch `feat/m14-hand-over`). It is the last milestone. From the first release only the untested rows in `docs/quality/results.md` remain: Firefox, Safari, phones, a trial with new users
 - **Waiting on user:** Windows permission prompt for the permanent JDK/MySQL install; submission date and required Java technology
 
 ## Gates
@@ -14,7 +14,7 @@
 | G2 Design | approved | 2026-12-22 | Direction A |
 | G3 Plan | approved | 2026-12-23 | |
 | G4 Build milestones | approved | | M1: approved 2026-12-23; M2: approved 2026-12-23; M3: approved 2026-12-23; M4: approved 2026-12-23; M5: approved 2026-12-23; M6: approved 2026-12-23; M7: approved 2026-12-23; M8: approved 2026-12-24; M9: approved 2026-12-24 |
-| G3 Plan, second release | approved | 2026-12-25 | M10: approved 2026-12-25; M11: approved 2026-12-25; M12: approved 2026-12-25; M13: approved 2026-12-25 |
+| G3 Plan, second release | approved | 2026-12-25 | M10: approved 2026-12-25; M11: approved 2026-12-25; M12: approved 2026-12-25; M13: approved 2026-12-25; M14: built and tested, waiting for approval |
 - Lobby redesign (CSS and templates only): approved 2026-12-24, see docs/design/system.md
 | G5 Verify | approved | 2026-12-24 | docs/quality/results.md, docs/security/review.md |
 | G6 Production deploy approval | pending | | |
@@ -55,7 +55,7 @@
 - Alerts are polled every 15 s. `IdleSessionFilter` keeps this from extending a session: only pages a person opens do
 - Reports: a later cancellation lowers the bookings of the day it was made, and past out-of-service days are not recorded.
   An online payment counts on the day it was started, as shown on the booking
-- Windows package: built by `packaging/windows/build.ps1` into `dist/` (not committed). Tried only on the development laptop
+- Windows package: built by `packaging/windows/build.ps1` into `dist/` (not committed). Tried only on the development laptop. Renewed for M14; the `data` folder of the first release was moved to it and works
 - Permanent JDK 21 and MySQL 8.4.9 install still waits on the Windows prompt. M1 was verified with temporary portable copies
 
 ## Environments

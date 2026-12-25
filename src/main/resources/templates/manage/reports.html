@@ -18,6 +18,10 @@
         <dd class="small" th:text="#{report.nights(${report.bookedNights()}, ${report.roomNights()})}">18 of 30</dd></div>
       <div th:with="money=${report.money()}"><dt th:text="#{report.net}">Revenue</dt><dd><bdi dir="ltr" th:text="${hotel.money(money.net())}">0.00</bdi></dd>
         <dd class="small" th:if="${money.refunded.signum() > 0}"><span th:text="#{report.refunds} + ':'">Refunds:</span> <bdi dir="ltr" th:text="${hotel.money(money.refunded)}">0.00</bdi></dd></div>
+      <div><dt th:text="#{report.arrivals}">Arrivals</dt><dd th:text="${report.breakdown.arrivals}">4</dd>
+        <dd class="small" th:text="#{report.people(${report.breakdown.guests})}">7 guests</dd></div>
+      <div th:if="${report.breakdown.rating != null}"><dt th:text="#{report.rating}">Average rating</dt><dd><bdi th:text="#{review.of(${report.breakdown.rating})}">4.5 of 5</bdi></dd>
+        <dd class="small" th:text="#{report.reviews(${report.breakdown.reviews})}">2 reviews</dd></div>
     </dl>
     <th:block th:unless="${report.byMethod.isEmpty()}">
       <h2 th:text="#{report.methods}">By payment method</h2>
@@ -29,6 +33,63 @@
           <td><span class="cell-label" th:text="#{report.received} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(row.value.received)}">0.00</bdi></td>
           <td><span class="cell-label" th:text="#{report.refunds} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(row.value.refunded)}">0.00</bdi></td>
           <td><span class="cell-label" th:text="#{report.net} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(row.value.net())}">0.00</bdi></td>
+        </tr></tbody>
+      </table>
+    </th:block>
+    <th:block th:unless="${report.breakdown.shares().isEmpty()}">
+      <h2 th:text="#{report.sales}">Sales</h2>
+      <table>
+        <thead><tr><th scope="col" th:text="#{report.source}">Head</th><th scope="col" th:text="#{report.sales.amount}">Head</th><th scope="col" th:text="#{report.share}">Head</th></tr></thead>
+        <tbody><tr th:each="share : ${report.breakdown.shares()}">
+          <td><b th:text="#{'report.source.' + ${share.source}}">Rooms</b></td>
+          <td><span class="cell-label" th:text="#{report.sales.amount} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(share.sales)}">0.00</bdi></td>
+          <td><span class="cell-label" th:text="#{report.share} + ': '">Label: </span><span class="occupancy"><svg class="bar" aria-hidden="true"><rect height="100%" th:width="${share.percent + '%'}"></rect></svg> <bdi dir="ltr" th:text="${share.percent + '%'}">60.0%</bdi></span></td>
+        </tr></tbody>
+      </table>
+    </th:block>
+    <th:block th:unless="${report.breakdown.rooms.isEmpty()}">
+      <h2 th:text="#{report.types}">By room type</h2>
+      <table>
+        <thead><tr><th scope="col" th:text="#{room.type}">Head</th><th scope="col" th:text="#{report.type.nights}">Head</th><th scope="col" th:text="#{report.sales.amount}">Head</th><th scope="col" th:text="#{report.type.average}">Head</th></tr></thead>
+        <tbody><tr th:each="type : ${report.breakdown.rooms}">
+          <td><b><bdi th:text="${type.type.in(#locale)}">Double</bdi></b></td>
+          <td><span class="cell-label" th:text="#{report.type.nights} + ': '">Label: </span><span th:text="${type.nights}">3</span></td>
+          <td><span class="cell-label" th:text="#{report.sales.amount} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(type.sales)}">0.00</bdi></td>
+          <td><span class="cell-label" th:text="#{report.type.average} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(type.average())}">0.00</bdi></td>
+        </tr></tbody>
+      </table>
+    </th:block>
+    <th:block th:unless="${report.breakdown.best().isEmpty()}">
+      <h2 th:text="#{report.best}">Most sold</h2>
+      <table>
+        <thead><tr><th scope="col" th:text="#{service.item}">Head</th><th scope="col" th:text="#{report.source}">Head</th><th scope="col" th:text="#{report.quantity}">Head</th><th scope="col" th:text="#{report.sales.amount}">Head</th></tr></thead>
+        <tbody><tr th:each="item : ${report.breakdown.best()}">
+          <td><b><bdi th:text="${item.names.in(#locale)}">Tea</bdi></b></td>
+          <td><span class="cell-label" th:text="#{report.source} + ': '">Label: </span><span th:text="#{'report.source.' + ${item.source}}">Food</span></td>
+          <td><span class="cell-label" th:text="#{report.quantity} + ': '">Label: </span><span th:text="${item.quantity}">3</span></td>
+          <td><span class="cell-label" th:text="#{report.sales.amount} + ': '">Label: </span><bdi dir="ltr" th:text="${hotel.money(item.sales)}">0.00</bdi></td>
+        </tr></tbody>
+      </table>
+    </th:block>
+    <th:block th:unless="${report.breakdown.countries.isEmpty()}">
+      <h2 th:text="#{report.countries}">Arrivals by nationality</h2>
+      <table>
+        <thead><tr><th scope="col" th:text="#{report.country}">Head</th><th scope="col" th:text="#{report.arrivals}">Head</th></tr></thead>
+        <tbody><tr th:each="country : ${report.breakdown.countries}">
+          <td><b><bdi th:text="${country.code != null} ? ${country.name(#locale)} : #{report.country.none}">Jordan</bdi></b></td>
+          <td><span class="cell-label" th:text="#{report.arrivals} + ': '">Label: </span><span th:text="${country.stays}">3</span></td>
+        </tr></tbody>
+      </table>
+    </th:block>
+    <th:block th:unless="${report.breakdown.work.isEmpty()}">
+      <h2 th:text="#{report.work}">Employees</h2>
+      <table>
+        <thead><tr><th scope="col" th:text="#{report.employee}">Head</th><th scope="col" th:text="#{report.hours}">Head</th><th scope="col" th:text="#{report.tasks}">Head</th><th scope="col" th:text="#{report.evaluation}">Head</th></tr></thead>
+        <tbody><tr th:each="person : ${report.breakdown.work}">
+          <td><b><bdi th:text="${person.name}">Name</bdi></b></td>
+          <td><span class="cell-label" th:text="#{report.hours} + ': '">Label: </span><span th:text="${person.shiftHours}">40.0</span></td>
+          <td><span class="cell-label" th:text="#{report.tasks} + ': '">Label: </span><span th:text="${person.tasksDone}">3</span></td>
+          <td><span class="cell-label" th:text="#{report.evaluation} + ': '">Label: </span><span th:text="${person.rating} != null ? #{review.of(${person.rating})} : '-'">4.0 of 5</span></td>
         </tr></tbody>
       </table>
     </th:block>
@@ -48,6 +109,7 @@
       <li th:text="#{report.note.bookings}">Bookings</li>
       <li th:text="#{report.note.occupancy}">Occupancy</li>
       <li th:text="#{report.note.money}">Revenue</li>
+      <li th:text="#{report.note.sales}">Sales</li>
     </ul>
     <p class="no-print"><button class="secondary" type="button" data-print th:text="#{invoice.print}">Print</button></p>
   </th:block>

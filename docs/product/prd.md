@@ -123,6 +123,9 @@ Built milestone by milestone, see `docs/plan.md`.
 - D22 **[A]** Food and other services sent in one form become two orders, because the kitchen finishes one and reception
   the other. The kitchen page shows allergies and diet, but no names. A dish's QR code opens its public page; ordering
   needs a login.
+- D23 **[A]** Expenses by day show the bill of a stay sorted by day, before tax; its total is that of the invoice. An order
+  counts on the day it was sent, an activity on the day it takes place. In reports, sales are what guests are charged for
+  the period, before tax, without cancelled bookings; revenue stays the money received, with tax.
 
 Reservation states: Pending Payment, Confirmed, Checked In, Checked Out, Cancelled, Expired,
 No Show. Room states: Available, Occupied, Needs Cleaning, Out of Service. The board also shows

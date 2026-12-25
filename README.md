@@ -5,9 +5,11 @@ Requirements: [docs/product/prd.md](docs/product/prd.md). Plan: [docs/plan.md](d
 
 University project. **Working now:** accounts with three roles, rooms, seasonal prices, the reception room
 board, guest records, booking online and at the desk, change, cancellation, refunds, emails, check-in, check-out,
-invoice and cleaning, room service with notifications, reports and hotel details, in Arabic and English.
+invoice and cleaning, room service with notifications, kitchen page, dish QR codes, gym, pool, spa and tour bookings,
+guest preferences and reviews, employee shifts, tasks and evaluations, room log, expenses by day, reports and hotel
+details, in Arabic and English.
 
-[User manual (Arabic)](docs/manual/StayBase-manual-ar.pdf) · [Quality results](docs/quality/results.md) ·
+[User manual (Arabic)](docs/manual/StayBase-manual-ar.pdf) · [ER diagram and tables](docs/architecture/er-diagram.md) · [Quality results](docs/quality/results.md) ·
 [Security review](docs/security/review.md)
 
 Online payment is a simulation: the `dev` profile has a test payment page with test cards, and no real card

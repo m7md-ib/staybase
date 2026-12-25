@@ -1158,6 +1158,11 @@ main:has(> .folio) {
   padding-block-start: var(--space-4);
 }
 
+.day > * {
+  padding-block-start: var(--space-4);
+  font-size: 18px;
+}
+
 .folio .total td {
   font-size: 22px;
 }

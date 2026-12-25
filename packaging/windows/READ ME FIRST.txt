@@ -14,6 +14,8 @@
 backup.bat   يحفظ نسخة احتياطية الآن في مجلد backups.
 restore.bat  اسحب فوقه مجلدًا من backups لاسترجاعه.
 
+عندك نسخة أقدم؟ أغلقها، ثم انسخ مجلد data منها إلى هذا المجلد قبل أول تشغيل، وتنتقل بياناتك.
+
 --------------------------------------------------------------------------
 
 StayBase - hotel management system
@@ -31,6 +33,8 @@ Forgot the password? Use "Forgot your password?" on the login page, then open th
 A backup is saved automatically every 24 hours while the system runs.
 backup.bat   saves a backup now in the "backups" folder.
 restore.bat  drag a folder from "backups" onto it to restore it.
+
+Coming from an older version? Close it, then copy its "data" folder here before the first start. Your data moves along.
 
 Includes MySQL Community Server (GPLv2, see app\mysql\LICENSE) and Eclipse Temurin Java
 (GPLv2 with Classpath Exception, see app\runtime\legal). Source: https://github.com/m7md-ib/staybase

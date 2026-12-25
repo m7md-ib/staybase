@@ -358,6 +358,13 @@ public class ReservationService {
         return new BookingDetails(reservation, price, services, hotel.changeDeadline(reservation.getCheckInDate()));
     }
 
+    @Transactional(readOnly = true)
+    public DailyExpenses expenses(BookingDetails booking) {
+        Hotel hotel = hotels.get();
+        return DailyExpenses.of(
+                booking, charges.daily(booking.reservation().getId(), hotel.timeZone()), hotel.moneyDigits());
+    }
+
     private String newNumber() {
         return random.ints(NUMBER_LENGTH, 0, NUMBER_LETTERS.length())
                 .mapToObj(index -> NUMBER_LETTERS.substring(index, index + 1))

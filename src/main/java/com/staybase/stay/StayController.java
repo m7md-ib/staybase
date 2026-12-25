@@ -130,6 +130,21 @@ public class StayController {
         return "stay/invoice";
     }
 
+    @GetMapping({"/bookings/{number}/expenses", BOOKING + "/expenses", "/manage/bookings/{number}/expenses"})
+    public String expenses(@PathVariable String number, @AuthenticationPrincipal SignedInUser user, Model model) {
+        BookingDetails booking = reservations.details(number, user);
+        String base = ReservationController.bookingsPath(user);
+        ReservationStatus status = booking.reservation().getStatus();
+        if (status != ReservationStatus.CHECKED_IN && status != ReservationStatus.CHECKED_OUT) {
+            return "redirect:" + base + "/" + number;
+        }
+        model.addAttribute("reservation", booking.reservation());
+        model.addAttribute("expenses", reservations.expenses(booking));
+        model.addAttribute("hotel", hotels.get());
+        model.addAttribute("base", base);
+        return "stay/expenses";
+    }
+
     private void addBill(BookingDetails booking, Invoice invoice, SignedInUser user, Model model) {
         model.addAttribute("invoice", invoice);
         model.addAttribute("reservation", booking.reservation());

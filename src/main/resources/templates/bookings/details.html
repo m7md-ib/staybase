@@ -45,6 +45,8 @@
     <div th:replace="~{bookings/parts :: review(${review})}"></div>
   </th:block>
   <table th:replace="~{bookings/parts :: price(${booking.price}, false)}"></table>
+  <p th:if="${booking.reservation.status.name() == 'CHECKED_IN' or booking.reservation.status.name() == 'CHECKED_OUT'}">
+    <a th:href="@{${base + '/' + booking.reservation.bookingNumber + '/expenses'}}" th:text="#{expenses.title}">Expenses by day</a></p>
   <th:block th:unless="${booking.services.charges.isEmpty()}">
     <h2 th:text="#{booking.extras}">Orders and activities</h2>
     <table th:replace="~{bookings/parts :: services(${booking.services})}"></table>

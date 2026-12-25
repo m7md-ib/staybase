@@ -1,6 +1,8 @@
 # Data model
 
-Source of truth: `src/main/resources/db/migration/V1__initial_schema.sql`. Attributes below are abbreviated.
+For a diagram to present and the list of tables, see [ER diagram and tables](er-diagram.md).
+
+Source of truth: the files in `src/main/resources/db/migration`. Attributes below are abbreviated.
 
 ```mermaid
 erDiagram
@@ -131,7 +133,7 @@ erDiagram
 | Three status columns on Room | One `status` | A room could be free and occupied at once |
 | Booking to Payment 1:1 | 1:N | Refunds, desk payments, service charges |
 | Food and Service, no junction tables | `service_item` + request + request item | Same behaviour; orders need quantity and price |
-| Food_type as key, QR_code in Payment | Removed | One dish per type; unrelated column |
+| Food_type as key, QR_code in Payment | Removed | One dish per type; unrelated column. The QR code of a dish is drawn from its id |
 | Hotel_ID on Room and Employee | Removed | One hotel in this release |
 | Age and yearly salary as attributes | Calculated from birth date and monthly salary | Stored copies go out of date |
 | No accounts, invoice, seasons, ID number | Added | Required by the SRS |
@@ -161,3 +163,7 @@ Allergies are health data, so they are encrypted like ID numbers. The booking is
 
 `V4__employee_records.sql` adds job, birth date and salary to employees, and the tables for shifts, tasks and evaluations.
 Shift times are in hotel time. Planning locks the employee's row, so two forms sent together cannot overlap.
+
+`V5__room_log.sql` adds the log of cleaning, repairs and outages of each room.
+
+`V6__menu_and_activities.sql` adds descriptions of dishes, the three activity tables, and activity lines on invoices.

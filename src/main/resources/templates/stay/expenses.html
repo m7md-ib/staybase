@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{expenses.title}, ~{::section})}">
+<body>
+<section class="panel folio">
+  <h1 th:text="#{expenses.title}">Expenses by day</h1>
+  <dl th:replace="~{bookings/parts :: who(${reservation}, ${base != '/bookings'})}"></dl>
+  <table class="compact">
+    <thead><tr><th scope="col" th:text="#{invoice.item}">Item</th><th scope="col" class="amount" th:text="#{payment.amount}">Amount</th></tr></thead>
+    <tbody th:each="day : ${expenses.days}">
+      <tr class="day"><th scope="rowgroup"><bdi th:text="${#temporals.format(day.date, 'EEEE d MMM', #locale)}">Sunday 1 Jul</bdi></th>
+        <td class="amount"><b><bdi dir="ltr" th:text="${hotel.money(day.total)}">72.00</bdi></b></td></tr>
+      <tr th:if="${day.night != null}"><td th:text="#{invoice.line.ROOM}">Room</td><td class="amount"><bdi dir="ltr" th:text="${hotel.money(day.night)}">60.00</bdi></td></tr>
+      <tr th:each="charge : ${day.charges}">
+        <td><bdi th:text="${charge.names.in(#locale)}">Tea</bdi><br><bdi class="small" dir="ltr" th:text="${charge.quantity + ' × ' + hotel.money(charge.unitPrice)}">2 × 1.50</bdi></td>
+        <td class="amount"><bdi dir="ltr" th:text="${hotel.money(charge.total())}">3.00</bdi></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr><th scope="row" th:text="#{check.subtotal}">Subtotal</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(expenses.subtotal)}">120.00</bdi></td></tr>
+      <tr><th scope="row" th:text="#{check.tax}">Tax</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(expenses.tax)}">12.00</bdi></td></tr>
+      <tr class="total"><th scope="row" th:text="#{check.total}">Total</th><td class="amount"><bdi dir="ltr" th:text="${hotel.money(expenses.total)}">132.00</bdi></td></tr>
+    </tfoot>
+  </table>
+  <p class="small" th:text="#{expenses.note}">Days are before tax</p>
+  <p class="actions no-print">
+    <button class="secondary" type="button" data-print th:text="#{invoice.print}">Print</button>
+    <a th:href="@{${base + '/' + reservation.bookingNumber}}" th:text="#{invoice.back}">Back to the booking</a>
+  </p>
+</section>
+</body>
+</html>

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /** What happened in the hotel day by day (F24). Totals are always the sum of the days shown. */
-public record Report(List<Day> days, Map<PaymentMethod, Money> byMethod) {
+public record Report(List<Day> days, Map<PaymentMethod, Money> byMethod, Breakdown breakdown) {
 
     /**
      * @param bookings made on this day and not cancelled since

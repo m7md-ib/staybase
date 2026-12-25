@@ -1,8 +1,12 @@
 # Quality results
 
-One row for every quality requirement in the [PRD](../product/prd.md), checked on 2026-12-24 with Java 21,
+One row for every quality requirement in the [PRD](../product/prd.md), first checked on 2026-12-24 with Java 21,
 Spring Boot 4.2.1 and MySQL 8.4.9 on one Windows 11 laptop (12 logical CPUs, 8 GB memory).
 "Partly" and "Not proven" mean exactly that.
+
+**Second release, 2026-12-25:** all 227 automated tests, the browser and accessibility checks (N7, N8) and the library
+check were repeated for this release. The Windows package was started from nothing, and with the data of the first
+release. The load test, backup and restore times (N1, N2, N4, N5) are those of the first release.
 
 | ID | Requirement | Result | Evidence |
 |---|---|---|---|
@@ -13,7 +17,7 @@ Spring Boot 4.2.1 and MySQL 8.4.9 on one Windows 11 laptop (12 logical CPUs, 8 G
 | N5 | Daily backup, restore within 4 hours | Pass, small data | Backup 1 s, restore 4 s, all compared tables identical. Automatic every 24 hours while the site runs, else at the next start (added 2026-12-25; a due, a failed and a restored automatic backup were tried) |
 | N6 | New guest books within 5 minutes | Not tested | Needs people who have not seen the system |
 | N7 | Arabic (RTL) and English | Pass | Every audited page in both; both text files have the same keys |
-| N8 | Chrome, Safari, Firefox, phones | Partly | Chrome 158 and Edge 159: 27 pages in 2 languages at 4 widths, and a full paid booking. Firefox, Safari and real phones not tested |
+| N8 | Chrome, Safari, Firefox, phones | Partly | Chrome 158 and Edge 159: 49 pages in 2 languages at 4 widths, without accessibility findings by axe; a full paid booking in the first release. Firefox, Safari and real phones not tested |
 | N9 | Authentication, hashed passwords | Pass | Automated tests; bcrypt |
 | N10 | Access by role on the server | Pass | Automated tests for each role and for other guests' bookings |
 | N11 | Logout after 15 idle minutes | Pass | Automated test; also tried in a browser with a shorter limit |

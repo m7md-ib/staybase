@@ -2,6 +2,7 @@ package com.staybase.report;
 
 import com.staybase.hotel.HotelRepository;
 import com.staybase.payment.PaymentMethod;
+import com.staybase.report.BreakdownRepository.Period;
 import com.staybase.report.Report.Day;
 import com.staybase.report.Report.Money;
 import com.staybase.shared.RuleException;
@@ -34,10 +35,12 @@ public class ReportService {
 
     private final JdbcClient jdbc;
     private final HotelRepository hotels;
+    private final BreakdownRepository breakdowns;
 
-    ReportService(JdbcClient jdbc, HotelRepository hotels) {
+    ReportService(JdbcClient jdbc, HotelRepository hotels, BreakdownRepository breakdowns) {
         this.jdbc = jdbc;
         this.hotels = hotels;
+        this.breakdowns = breakdowns;
     }
 
     /** Both days are included. All figures come from one moment, even while guests book. */
@@ -104,7 +107,7 @@ public class ReportService {
                         booked.getOrDefault(date, 0),
                         money.getOrDefault(date, Money.NONE)))
                 .toList();
-        return new Report(days, byMethod);
+        return new Report(days, byMethod, breakdowns.of(new Period(from, to.plusDays(1), start, end)));
     }
 
     private static LocalDateTime utc(LocalDate day, ZoneId zone) {
